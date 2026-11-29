@@ -166,21 +166,11 @@
         <p class="text-xs uppercase tracking-[0.22em] text-rosegold-300/70 mt-1">A Private Sanctuary for Two</p>
       </div>
 
-      <!-- Mode Switch Tabs: Live Duo Room vs Instant 2-User Preview -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-obsidian-950/90 border border-white/5 mb-6">
-        <button id="tab-live" type="button" class="py-2.5 px-3 rounded-xl text-xs font-semibold transition-all bg-gradient-to-r from-crimson-600 to-crimson-500 text-white shadow-md shadow-crimson-600/25">
-          Private Duo Room
-        </button>
-        <button id="tab-demo" type="button" class="py-2.5 px-3 rounded-xl text-xs font-semibold transition-all text-zinc-400 hover:text-white">
-          2-User Demo Mode
-        </button>
-      </div>
-
-      <!-- Live Firebase Duo Room Form -->
+      <!-- Direct Sign-In Form -->
       <form id="join-room-form" class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-rosegold-200/80 mb-1.5 ml-1">Your Romantic Nickname</label>
-          <input id="input-nickname" type="text" maxlength="24" required placeholder="e.g., My Moon, Love, Bae..."
+          <label class="block text-xs font-medium text-rosegold-200/80 mb-1.5 ml-1">Your Nickname</label>
+          <input id="input-nickname" type="text" maxlength="24" required placeholder="Dhass/Srini"
             class="w-full px-4 py-3 rounded-2xl bg-obsidian-950/80 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-crimson-500 transition" />
         </div>
 
@@ -219,29 +209,6 @@
           Connecting securely to encrypted sanctuary...
         </div>
       </form>
-
-      <!-- Instant 2-User Preview Panel -->
-      <div id="demo-panel" class="hidden space-y-4">
-        <div class="p-4 rounded-2xl bg-crimson-950/25 border border-crimson-500/20 text-xs text-rosegold-200/90 leading-relaxed">
-          Experience <strong class="text-white">Asski</strong> immediately! In Preview Mode, you can toggle seamlessly between <span class="text-crimson-400 font-semibold">You</span> and <span class="text-rosegold-300 font-semibold">Your Partner</span> right inside the header to test replies, reactions, photos, and voice mails.
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] text-zinc-400 mb-1">Your Nickname</label>
-            <input id="demo-me-name" type="text" value="Aarav" maxlength="20"
-              class="w-full px-3 py-2.5 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs text-white focus:outline-none focus:border-crimson-500" />
-          </div>
-          <div>
-            <label class="block text-[11px] text-zinc-400 mb-1">Partner's Nickname</label>
-            <input id="demo-partner-name" type="text" value="My Jaan" maxlength="20"
-              class="w-full px-3 py-2.5 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs text-white focus:outline-none focus:border-crimson-500" />
-          </div>
-        </div>
-        <button id="btn-start-demo" type="button"
-          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-crimson-600 via-crimson-500 to-rose-500 hover:from-crimson-500 hover:to-rose-400 text-white font-semibold text-sm shadow-lg shadow-crimson-600/30 transition transform active:scale-[0.98]">
-          Launch 2-Person Preview
-        </button>
-      </div>
     </div>
   </div>
 
@@ -282,14 +249,6 @@
 
         <!-- Right Header Controls -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <!-- Demo Perspective Switcher (Only visible in Demo Mode) -->
-          <button id="btn-switch-perspective" type="button" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-crimson-500/20 hover:bg-crimson-500/30 border border-crimson-400/30 text-[11px] font-semibold text-rosegold-200 transition">
-            <svg class="w-3.5 h-3.5 text-crimson-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-            </svg>
-            <span id="perspective-label">Acting as: Aarav</span>
-          </button>
-
           <!-- Share Room Code Pill -->
           <button id="btn-copy-room" type="button" title="Copy Secret Duo Code" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-rosegold-200 transition">
             <span id="header-room-code">ROOM</span>
@@ -552,7 +511,6 @@
     let firebaseReady = false;
 
     const state = {
-      mode: 'live', // 'live' or 'demo'
       roomCode: '',
       myUid: '',
       myNickname: 'Me',
@@ -563,10 +521,6 @@
       replyingTo: null, // { id, senderName, type, preview }
       pendingPhotoBase64: null,
       activeReactionMsgId: null,
-      // Demo mode specific state
-      demoActiveActor: 'me', // 'me' or 'partner'
-      demoMe: { uid: 'demo-user-1', nickname: 'Aarav', mood: '🥰 In Love' },
-      demoPartner: { uid: 'demo-user-2', nickname: 'My Jaan', mood: '😘 Kisses' },
       // Unsubscribers
       unsubRoom: null,
       unsubMessages: null,
@@ -583,26 +537,18 @@
     const el = {
       authScreen: document.getElementById('auth-screen'),
       chatScreen: document.getElementById('chat-screen'),
-      tabLive: document.getElementById('tab-live'),
-      tabDemo: document.getElementById('tab-demo'),
       joinRoomForm: document.getElementById('join-room-form'),
-      demoPanel: document.getElementById('demo-panel'),
       inputNickname: document.getElementById('input-nickname'),
       inputRoomCode: document.getElementById('input-room-code'),
       inputRoomPin: document.getElementById('input-room-pin'),
       btnGenerateCode: document.getElementById('btn-generate-code'),
       authStatusText: document.getElementById('auth-status-text'),
-      btnStartDemo: document.getElementById('btn-start-demo'),
-      demoMeName: document.getElementById('demo-me-name'),
-      demoPartnerName: document.getElementById('demo-partner-name'),
       // Chat Header
       partnerAvatar: document.getElementById('partner-avatar'),
       partnerOnlineDot: document.getElementById('partner-online-dot'),
       headerPartnerName: document.getElementById('header-partner-name'),
       headerStatusText: document.getElementById('header-status-text'),
       headerMoodBadge: document.getElementById('header-mood-badge'),
-      btnSwitchPerspective: document.getElementById('btn-switch-perspective'),
-      perspectiveLabel: document.getElementById('perspective-label'),
       btnCopyRoom: document.getElementById('btn-copy-room'),
       headerRoomCode: document.getElementById('header-room-code'),
       btnSendHeartbeat: document.getElementById('btn-send-heartbeat'),
@@ -732,7 +678,7 @@
     async function initFirebase() {
       try {
         if (typeof __firebase_config === 'undefined') {
-          el.authStatusText.textContent = 'Running in standalone mode — use 2-User Demo Mode or local session.';
+          el.authStatusText.textContent = 'Running in offline mode — sign in to enter your local room.';
           return;
         }
         const firebaseConfig = JSON.parse(__firebase_config);
@@ -756,12 +702,12 @@
         });
       } catch (err) {
         console.error('Firebase init error:', err);
-        el.authStatusText.textContent = 'Cloud sync unavailable — switch to 2-User Demo Mode to explore.';
+        el.authStatusText.textContent = 'Cloud sync unavailable — sign in to enter local room.';
       }
     }
 
     // ---------------------------------------------------------
-    // 4. AUTH & DUO ROOM PAIRING LOGIC (STRICT 2-PERSON LIMIT)
+    // 4. SIGN-IN & DUO ROOM PAIRING LOGIC (STRICT 2-PERSON LIMIT)
     // ---------------------------------------------------------
     function generateSecretRoomCode() {
       const romanticWords = ['AMOUR', 'SOUL', 'VELVET', 'MOON', 'HEART', 'DARLING', 'FOREVER', 'CHERRY'];
@@ -771,21 +717,6 @@
     }
 
     el.btnGenerateCode.addEventListener('click', generateSecretRoomCode);
-
-    // Tab switching
-    el.tabLive.addEventListener('click', () => {
-      el.tabLive.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition-all bg-gradient-to-r from-crimson-600 to-crimson-500 text-white shadow-md shadow-crimson-600/25';
-      el.tabDemo.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition-all text-zinc-400 hover:text-white';
-      el.joinRoomForm.classList.remove('hidden');
-      el.demoPanel.classList.add('hidden');
-    });
-
-    el.tabDemo.addEventListener('click', () => {
-      el.tabDemo.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition-all bg-gradient-to-r from-crimson-600 to-crimson-500 text-white shadow-md shadow-crimson-600/25';
-      el.tabLive.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition-all text-zinc-400 hover:text-white';
-      el.demoPanel.classList.remove('hidden');
-      el.joinRoomForm.classList.add('hidden');
-    });
 
     // Join or Create a Strictly 2-Person Duo Room in Firestore
     el.joinRoomForm.addEventListener('submit', async (e) => {
@@ -800,7 +731,27 @@
       }
 
       if (!firebaseReady || !currentUser || !db) {
-        showToast('Cloud connection not ready yet. Try 2-User Demo Mode!', 'error');
+        // Graceful fallback if Firebase config is absent
+        state.roomCode = rawCode;
+        state.myUid = state.myUid || `local-${Date.now()}`;
+        state.myNickname = nickname;
+        state.roomData = {
+          roomCode: rawCode,
+          participantIds: [state.myUid],
+          participants: {
+            [state.myUid]: {
+              uid: state.myUid,
+              nickname: nickname,
+              petNameForPartner: '',
+              mood: '🥰 In Love',
+              online: true,
+              typing: false
+            }
+          }
+        };
+        enterChatInterface();
+        updateLiveHeaderUI();
+        renderMessages();
         return;
       }
 
@@ -871,7 +822,6 @@
           });
         }
 
-        state.mode = 'live';
         state.roomCode = rawCode;
         state.myUid = currentUser.uid;
         state.myNickname = nickname;
@@ -885,56 +835,6 @@
         btn.disabled = false;
         btn.innerHTML = `<span>Enter Our Sanctuary</span>`;
       }
-    });
-
-    // Launch Instant 2-User Preview Mode
-    el.btnStartDemo.addEventListener('click', () => {
-      const meName = el.demoMeName.value.trim() || 'Aarav';
-      const partnerName = el.demoPartnerName.value.trim() || 'My Jaan';
-
-      state.mode = 'demo';
-      state.roomCode = 'ASSKI-DEMO';
-      state.demoMe = { uid: 'demo-user-1', nickname: meName, petNameForPartner: partnerName, mood: '🥰 In Love' };
-      state.demoPartner = { uid: 'demo-user-2', nickname: partnerName, petNameForPartner: meName, mood: '😘 Kisses' };
-      state.demoActiveActor = 'me';
-      state.myUid = state.demoMe.uid;
-      state.myNickname = meName;
-
-      // Seed a couple of romantic starter messages so the user can test quote-replies & reactions right away
-      const now = Date.now();
-      state.messages = [
-        {
-          id: 'msg-welcome-1',
-          senderId: state.demoPartner.uid,
-          senderName: partnerName,
-          type: 'text',
-          text: 'Finally we have our own private corner just for the two of us 🖤✨',
-          createdAt: now - 180000,
-          seen: true,
-          reactions: { '❤️': ['demo-user-1'] }
-        },
-        {
-          id: 'msg-welcome-2',
-          senderId: state.demoMe.uid,
-          senderName: meName,
-          type: 'text',
-          text: 'No noise, no crowd—just you and me. Try replying to this or sending a voice note!',
-          replyTo: {
-            id: 'msg-welcome-1',
-            senderName: partnerName,
-            type: 'text',
-            preview: 'Finally we have our own private corner just for the two of us 🖤✨'
-          },
-          createdAt: now - 90000,
-          seen: true,
-          reactions: { '😘': ['demo-user-2'] }
-        }
-      ];
-
-      enterChatInterface();
-      renderDemoHeader();
-      renderMessages();
-      showToast('2-User Preview active! Tap the header pill to switch between partners.');
     });
 
     // ---------------------------------------------------------
@@ -978,7 +878,7 @@
     }
 
     async function markPartnerMessagesAsSeen() {
-      if (state.mode !== 'live' || !currentUser || !db) return;
+      if (!firebaseReady || !currentUser || !db) return;
       const unseen = state.messages.filter((m) => m.senderId !== state.myUid && !m.seen);
       for (const msg of unseen) {
         try {
@@ -999,33 +899,17 @@
       el.headerRoomCode.textContent = state.roomCode;
       el.bannerRoomCode.textContent = state.roomCode;
       el.settingsRoomDisplay.textContent = state.roomCode;
-
-      if (state.mode === 'demo') {
-        el.btnSwitchPerspective.classList.remove('hidden');
-        el.btnSwitchPerspective.classList.add('flex');
-        el.waitingBanner.classList.add('hidden');
-      } else {
-        el.btnSwitchPerspective.classList.add('hidden');
-        el.btnSwitchPerspective.classList.remove('flex');
-      }
     }
 
     function getPartnerInfo() {
-      if (state.mode === 'demo') {
-        const me = state.demoActiveActor === 'me' ? state.demoMe : state.demoPartner;
-        const partner = state.demoActiveActor === 'me' ? state.demoPartner : state.demoMe;
-        const displayName = me.petNameForPartner || partner.nickname;
-        return { me, partner, displayName, joined: true };
-      }
-
       const data = state.roomData || {};
       const participants = data.participants || {};
-      const me = participants[state.myUid] || { nickname: state.myNickname, mood: state.myMood };
+      const me = participants[state.myUid] || { nickname: state.myNickname, petNameForPartner: state.partnerPetName, mood: state.myMood };
       const partnerUid = (data.participantIds || []).find((id) => id !== state.myUid);
       const partner = partnerUid ? participants[partnerUid] : null;
       const displayName = partner
         ? (me.petNameForPartner || partner.nickname || 'My Love')
-        : 'Waiting for Partner...';
+        : (me.petNameForPartner || 'Waiting for Partner...');
 
       return { me, partner, displayName, joined: Boolean(partner) };
     }
@@ -1058,34 +942,6 @@
       }
     }
 
-    function renderDemoHeader() {
-      const { me, partner, displayName } = getPartnerInfo();
-      el.headerPartnerName.textContent = displayName;
-      el.partnerAvatar.textContent = displayName.charAt(0).toUpperCase() || '♥';
-      el.headerStatusText.textContent = 'Online • Just us two';
-      el.headerMoodBadge.textContent = partner.mood || '😘 Kisses';
-      el.perspectiveLabel.textContent = `You: ${me.nickname}`;
-    }
-
-    // Switch active partner in 2-User Demo Mode
-    el.btnSwitchPerspective.addEventListener('click', () => {
-      if (state.mode !== 'demo') return;
-      state.demoActiveActor = state.demoActiveActor === 'me' ? 'partner' : 'me';
-      const activeObj = state.demoActiveActor === 'me' ? state.demoMe : state.demoPartner;
-      state.myUid = activeObj.uid;
-      state.myNickname = activeObj.nickname;
-
-      // Mark messages from the other person as seen
-      state.messages.forEach((m) => {
-        if (m.senderId !== state.myUid) m.seen = true;
-      });
-
-      cancelReply();
-      renderDemoHeader();
-      renderMessages();
-      showToast(`Switched view — now chatting as ${activeObj.nickname}`);
-    });
-
     // Copy Room Code Buttons
     el.btnCopyRoom.addEventListener('click', () => copyTextToClipboard(state.roomCode));
     document.getElementById('btn-banner-copy').addEventListener('click', () => copyTextToClipboard(state.roomCode));
@@ -1104,7 +960,7 @@
     // 7. TYPING INDICATOR HANDLER
     // ---------------------------------------------------------
     async function setTypingStatus(isTyping) {
-      if (state.mode !== 'live' || !currentUser || !db || !state.roomCode) return;
+      if (!firebaseReady || !currentUser || !db || !state.roomCode) return;
       try {
         const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', state.roomCode);
         await updateDoc(roomRef, {
@@ -1119,7 +975,7 @@
       el.messageInput.style.height = 'auto';
       el.messageInput.style.height = `${Math.min(el.messageInput.scrollHeight, 112)}px`;
 
-      if (state.mode === 'live') {
+      if (firebaseReady) {
         setTypingStatus(true);
         clearTimeout(state.typingTimeout);
         state.typingTimeout = setTimeout(() => setTypingStatus(false), 2200);
@@ -1333,19 +1189,17 @@
         if (emoji === '❤️' || emoji === '😘') triggerFloatingHearts(3);
       }
 
-      if (state.mode === 'demo') {
+      if (!firebaseReady || !currentUser || !db) {
         msg.reactions = reactions;
         renderMessages();
         return;
       }
 
-      if (currentUser && db) {
-        try {
-          const msgRef = doc(db, 'artifacts', appId, 'public', 'data', `asski_msgs_${state.roomCode}`, msgId);
-          await updateDoc(msgRef, { reactions });
-        } catch (err) {
-          console.error('Reaction update error:', err);
-        }
+      try {
+        const msgRef = doc(db, 'artifacts', appId, 'public', 'data', `asski_msgs_${state.roomCode}`, msgId);
+        await updateDoc(msgRef, { reactions });
+      } catch (err) {
+        console.error('Reaction update error:', err);
       }
     }
 
@@ -1376,21 +1230,19 @@
       cancelReply();
       setTypingStatus(false);
 
-      if (state.mode === 'demo') {
-        messageObj.id = `demo-msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      if (!firebaseReady || !currentUser || !db || !state.roomCode) {
+        messageObj.id = `local-msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
         state.messages.push(messageObj);
         renderMessages();
         return;
       }
 
-      if (currentUser && db && state.roomCode) {
-        try {
-          const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', `asski_msgs_${state.roomCode}`);
-          await addDoc(msgsCol, messageObj);
-        } catch (err) {
-          console.error('Send message error:', err);
-          showToast('Message could not be delivered. Please try again.', 'error');
-        }
+      try {
+        const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', `asski_msgs_${state.roomCode}`);
+        await addDoc(msgsCol, messageObj);
+      } catch (err) {
+        console.error('Send message error:', err);
+        showToast('Message could not be delivered. Please try again.', 'error');
       }
     }
 
@@ -1706,37 +1558,36 @@
       state.partnerPetName = newPartnerPet;
       state.myMood = selectedMoodInModal;
 
-      if (state.mode === 'demo') {
-        const activeObj = state.demoActiveActor === 'me' ? state.demoMe : state.demoPartner;
-        activeObj.nickname = newMyNick;
-        activeObj.petNameForPartner = newPartnerPet;
-        activeObj.mood = selectedMoodInModal;
-        renderDemoHeader();
+      if (!firebaseReady || !currentUser || !db || !state.roomCode) {
+        if (state.roomData && state.roomData.participants && state.roomData.participants[state.myUid]) {
+          state.roomData.participants[state.myUid].nickname = newMyNick;
+          state.roomData.participants[state.myUid].petNameForPartner = newPartnerPet;
+          state.roomData.participants[state.myUid].mood = selectedMoodInModal;
+        }
+        updateLiveHeaderUI();
         renderMessages();
         el.settingsModal.classList.add('hidden');
-        showToast('Nicknames & romantic mood updated!');
+        showToast('Your love profile has been updated!');
         return;
       }
 
-      if (currentUser && db && state.roomCode) {
-        try {
-          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', state.roomCode);
-          await updateDoc(roomRef, {
-            [`participants.${state.myUid}.nickname`]: newMyNick,
-            [`participants.${state.myUid}.petNameForPartner`]: newPartnerPet,
-            [`participants.${state.myUid}.mood`]: selectedMoodInModal
-          });
-          el.settingsModal.classList.add('hidden');
-          showToast('Your love profile has been updated!');
-        } catch (err) {
-          console.error('Update profile error:', err);
-          showToast('Could not save profile changes.', 'error');
-        }
+      try {
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', state.roomCode);
+        await updateDoc(roomRef, {
+          [`participants.${state.myUid}.nickname`]: newMyNick,
+          [`participants.${state.myUid}.petNameForPartner`]: newPartnerPet,
+          [`participants.${state.myUid}.mood`]: selectedMoodInModal
+        });
+        el.settingsModal.classList.add('hidden');
+        showToast('Your love profile has been updated!');
+      } catch (err) {
+        console.error('Update profile error:', err);
+        showToast('Could not save profile changes.', 'error');
       }
     });
 
     document.getElementById('btn-leave-room').addEventListener('click', async () => {
-      if (state.mode === 'live' && currentUser && db && state.roomCode) {
+      if (firebaseReady && currentUser && db && state.roomCode) {
         try {
           const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', state.roomCode);
           await updateDoc(roomRef, {
