@@ -479,17 +479,16 @@
     // ---------------------------------------------------------
     // 1. STATE & ENVIRONMENT INITIALIZATION
     // ---------------------------------------------------------
-    // Paste your Firebase Web App credentials here if deploying standalone:
     const FIREBASE_CONFIG = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyDqPvJoFySTTMvCx8So9cv03WKa0z5gWSA",
+      authDomain: "asski-dhari.firebaseapp.com",
+      projectId: "asski-dhari",
+      storageBucket: "asski-dhari.firebasestorage.app",
+      messagingSenderId: "992084091177",
+      appId: "1:992084091177:web:7819958801edfbabe3d738"
     };
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'asski-duo-app';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'asski-dhari';
     let db = null;
     let auth = null;
     let currentUser = null;
@@ -682,14 +681,11 @@
     // 4. FIREBASE AUTHENTICATION & EXCLUSIVE 2-PERSON SANCTUARY
     // ---------------------------------------------------------
     function resolveFirebaseConfig() {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-      }
-      if (typeof window !== 'undefined' && window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) {
-        return window.FIREBASE_CONFIG;
-      }
       if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY') {
         return FIREBASE_CONFIG;
+      }
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
       }
       return null;
     }
