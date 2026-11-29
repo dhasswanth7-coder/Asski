@@ -146,7 +146,7 @@
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-full max-w-sm px-4"></div>
 
   <!-- =========================================================
-       VIEW 1: AUTH & DUO ROOM PAIRING SCREEN
+       VIEW 1: EXCLUSIVE 2-PERSON EMAIL & PASSWORD SIGN-IN SCREEN
   ========================================================= -->
   <div id="auth-screen" class="h-full w-full flex items-center justify-center p-4 overflow-y-auto">
     <div class="glass-card w-full max-w-md rounded-3xl p-7 sm:p-9 relative overflow-hidden my-auto">
@@ -163,50 +163,33 @@
         <h1 class="font-serif text-4xl font-bold tracking-wide bg-gradient-to-r from-white via-rosegold-200 to-crimson-400 bg-clip-text text-transparent">
           Asski
         </h1>
-        <p class="text-xs uppercase tracking-[0.22em] text-rosegold-300/70 mt-1">A Private Sanctuary for Two</p>
+        <p class="text-xs uppercase tracking-[0.22em] text-rosegold-300/70 mt-1">Exclusively Just Us Two</p>
       </div>
 
-      <!-- Direct Sign-In Form -->
-      <form id="join-room-form" class="space-y-4">
+      <!-- Direct Email & Password Sign-In Form -->
+      <form id="signin-form" class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-rosegold-200/80 mb-1.5 ml-1">Your Nickname</label>
-          <input id="input-nickname" type="text" maxlength="24" required placeholder="Dhass/Srini"
+          <label class="block text-xs font-medium text-rosegold-200/80 mb-1.5 ml-1">Email Address</label>
+          <input id="input-email" type="email" required autocomplete="email" placeholder="you@example.com"
             class="w-full px-4 py-3 rounded-2xl bg-obsidian-950/80 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-crimson-500 transition" />
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-1.5 ml-1">
-            <label class="text-xs font-medium text-rosegold-200/80">Secret Duo Room Code</label>
-            <button id="btn-generate-code" type="button" class="text-[11px] font-medium text-crimson-400 hover:text-crimson-300 transition">
-              + Generate Secret Code
-            </button>
-          </div>
-          <input id="input-room-code" type="text" maxlength="20" required placeholder="e.g., FOREVER-2026"
-            class="w-full px-4 py-3 rounded-2xl bg-obsidian-950/80 border border-white/10 text-sm uppercase tracking-wider font-mono text-rosegold-200 placeholder-zinc-500 focus:outline-none focus:border-crimson-500 transition" />
-          <p class="text-[11px] text-zinc-400 mt-1.5 ml-1 flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-crimson-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            Strictly locked to 2 people max. Share this code only with your partner.
-          </p>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-rosegold-200/80 mb-1.5 ml-1">Optional Room Passcode (PIN)</label>
-          <input id="input-room-pin" type="password" maxlength="12" placeholder="Leave blank or set a shared PIN"
+          <label class="block text-xs font-medium text-rosegold-200/80 mb-1.5 ml-1">Password</label>
+          <input id="input-password" type="password" required autocomplete="current-password" placeholder="Enter your password"
             class="w-full px-4 py-3 rounded-2xl bg-obsidian-950/80 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-crimson-500 transition" />
         </div>
 
-        <button id="btn-enter-room" type="submit"
+        <button id="btn-signin" type="submit"
           class="w-full py-3.5 mt-2 rounded-2xl bg-gradient-to-r from-crimson-600 via-crimson-500 to-rose-500 hover:from-crimson-500 hover:to-rose-400 text-white font-semibold text-sm shadow-lg shadow-crimson-600/30 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
-          <span>Enter Our Sanctuary</span>
+          <span>Sign In to Our Sanctuary</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
           </svg>
         </button>
 
         <div id="auth-status-text" class="text-center text-[11px] text-zinc-500 pt-1">
-          Connecting securely to encrypted sanctuary...
+          Private 2-account sanctuary • Authorized members only
         </div>
       </form>
     </div>
@@ -231,7 +214,7 @@
 
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h2 id="header-partner-name" class="font-semibold text-base text-white truncate">Waiting for Partner...</h2>
+              <h2 id="header-partner-name" class="font-semibold text-base text-white truncate">My Love</h2>
               <button id="btn-edit-nicknames" title="Customize Nicknames & Mood" class="p-1 rounded-lg text-rosegold-300/70 hover:text-crimson-400 hover:bg-white/5 transition shrink-0">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -249,14 +232,6 @@
 
         <!-- Right Header Controls -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <!-- Share Room Code Pill -->
-          <button id="btn-copy-room" type="button" title="Copy Secret Duo Code" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-rosegold-200 transition">
-            <span id="header-room-code">ROOM</span>
-            <svg class="w-3 h-3 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-          </button>
-
           <!-- Quick Heart Pulse Button -->
           <button id="btn-send-heartbeat" type="button" title="Send a Heartbeat" class="p-2.5 rounded-xl bg-crimson-600/20 hover:bg-crimson-600/35 text-crimson-400 border border-crimson-500/25 transition active:scale-90">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -264,8 +239,8 @@
             </svg>
           </button>
 
-          <!-- Settings / Leave Room -->
-          <button id="btn-open-settings" type="button" title="Room & Profile Settings" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 transition">
+          <!-- Settings / Sign Out -->
+          <button id="btn-open-settings" type="button" title="Profile & Nickname Settings" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
             </svg>
@@ -273,15 +248,10 @@
         </div>
       </header>
 
-      <!-- PARTNER INVITE BANNER (Shown when slot 2 is empty in Live mode) -->
-      <div id="waiting-partner-banner" class="hidden px-4 py-2.5 bg-gradient-to-r from-crimson-950/70 via-obsidian-850 to-crimson-950/70 border-b border-crimson-500/20 flex items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2 text-rosegold-200 truncate">
-          <span class="w-2 h-2 rounded-full bg-crimson-400 animate-ping shrink-0"></span>
-          <span class="truncate">Invite your partner with code <strong id="banner-room-code" class="font-mono text-white underline">CODE</strong></span>
-        </div>
-        <button id="btn-banner-copy" type="button" class="px-2.5 py-1 rounded-lg bg-crimson-600 hover:bg-crimson-500 text-white font-medium text-[11px] shrink-0 transition">
-          Copy Code
-        </button>
+      <!-- PARTNER WAITING BANNER (Shown until second partner creates their account) -->
+      <div id="waiting-partner-banner" class="hidden px-4 py-2.5 bg-gradient-to-r from-crimson-950/70 via-obsidian-850 to-crimson-950/70 border-b border-crimson-500/20 flex items-center justify-center gap-2 text-xs">
+        <span class="w-2 h-2 rounded-full bg-crimson-400 animate-ping shrink-0"></span>
+        <span class="text-rosegold-200 text-center">Waiting for your partner to create their account and sign in...</span>
       </div>
 
       <!-- MESSAGES SCROLL AREA -->
@@ -399,7 +369,7 @@
   </div>
 
   <!-- =========================================================
-       MODAL 1: NICKNAMES, MOOD & ROOM SETTINGS
+       MODAL 1: NICKNAMES, MOOD & ACCOUNT SETTINGS
   ========================================================= -->
   <div id="settings-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-6 space-y-5">
@@ -438,19 +408,19 @@
         </div>
 
         <div class="p-3 rounded-2xl bg-obsidian-950/70 border border-white/5 flex items-center justify-between">
-          <div>
-            <p class="text-[11px] text-zinc-400">Secret Duo Room Code</p>
-            <p id="settings-room-display" class="font-mono text-sm font-semibold text-rosegold-200">ROOM-CODE</p>
+          <div class="min-w-0">
+            <p class="text-[11px] text-zinc-400">Signed in as</p>
+            <p id="settings-email-display" class="text-xs font-medium text-rosegold-200 truncate">you@example.com</p>
           </div>
-          <button id="btn-settings-copy" type="button" class="px-3 py-1.5 rounded-xl bg-crimson-500/20 text-crimson-300 text-xs font-medium hover:bg-crimson-500/30 transition">
-            Copy
-          </button>
+          <span class="px-2.5 py-1 rounded-lg bg-crimson-500/15 text-crimson-300 text-[10px] font-semibold border border-crimson-500/20 shrink-0">
+            2-Person Locked
+          </span>
         </div>
       </div>
 
       <div class="flex items-center justify-between gap-3 pt-2">
-        <button id="btn-leave-room" type="button" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-300 text-xs font-medium transition">
-          Exit Room
+        <button id="btn-sign-out" type="button" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-300 text-xs font-medium transition">
+          Sign Out
         </button>
         <button id="btn-save-settings" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-crimson-600 to-rose-500 text-white text-xs font-semibold shadow-lg shadow-crimson-600/25 transition">
           Save Changes
@@ -485,11 +455,16 @@
   </div>
 
   <!-- =========================================================
-       APPLICATION LOGIC (FIREBASE + REAL-TIME 2-PERSON ENGINE)
+       APPLICATION LOGIC (FIREBASE EMAIL/PASSWORD + 2-PERSON ENGINE)
   ========================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
@@ -511,18 +486,18 @@
     let firebaseReady = false;
 
     const state = {
-      roomCode: '',
       myUid: '',
+      myEmail: '',
       myNickname: 'Me',
-      partnerPetName: '', // Custom nickname I assign to my partner
+      partnerPetName: '',
       myMood: '🥰 In Love',
-      roomData: null,
+      sanctuaryData: null,
       messages: [],
-      replyingTo: null, // { id, senderName, type, preview }
+      replyingTo: null,
       pendingPhotoBase64: null,
       activeReactionMsgId: null,
       // Unsubscribers
-      unsubRoom: null,
+      unsubSanctuary: null,
       unsubMessages: null,
       typingTimeout: null,
       // Audio recording
@@ -537,11 +512,10 @@
     const el = {
       authScreen: document.getElementById('auth-screen'),
       chatScreen: document.getElementById('chat-screen'),
-      joinRoomForm: document.getElementById('join-room-form'),
-      inputNickname: document.getElementById('input-nickname'),
-      inputRoomCode: document.getElementById('input-room-code'),
-      inputRoomPin: document.getElementById('input-room-pin'),
-      btnGenerateCode: document.getElementById('btn-generate-code'),
+      signinForm: document.getElementById('signin-form'),
+      inputEmail: document.getElementById('input-email'),
+      inputPassword: document.getElementById('input-password'),
+      btnSignin: document.getElementById('btn-signin'),
       authStatusText: document.getElementById('auth-status-text'),
       // Chat Header
       partnerAvatar: document.getElementById('partner-avatar'),
@@ -549,11 +523,7 @@
       headerPartnerName: document.getElementById('header-partner-name'),
       headerStatusText: document.getElementById('header-status-text'),
       headerMoodBadge: document.getElementById('header-mood-badge'),
-      btnCopyRoom: document.getElementById('btn-copy-room'),
-      headerRoomCode: document.getElementById('header-room-code'),
       btnSendHeartbeat: document.getElementById('btn-send-heartbeat'),
-      waitingBanner: document.getElementById('waiting-partner-banner'),
-      bannerRoomCode: document.getElementById('banner-room-code'),
       // Messages & Composer
       messagesContainer: document.getElementById('messages-container'),
       emptyChatState: document.getElementById('empty-chat-state'),
@@ -573,7 +543,7 @@
       settingsModal: document.getElementById('settings-modal'),
       settingsMyNickname: document.getElementById('settings-my-nickname'),
       settingsPartnerPetname: document.getElementById('settings-partner-petname'),
-      settingsRoomDisplay: document.getElementById('settings-room-display'),
+      settingsEmailDisplay: document.getElementById('settings-email-display'),
       // Lightbox & Reactions
       lightboxModal: document.getElementById('lightbox-modal'),
       lightboxImg: document.getElementById('lightbox-img'),
@@ -583,7 +553,7 @@
     };
 
     // ---------------------------------------------------------
-    // 2. UTILITY FUNCTIONS (TOASTS, CLIPBOARD, AUDIO SYNTH)
+    // 2. UTILITY FUNCTIONS (TOASTS, HEARTS, IMAGE COMPRESSION)
     // ---------------------------------------------------------
     function showToast(message, type = 'info') {
       const toast = document.createElement('div');
@@ -607,22 +577,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    function copyTextToClipboard(text) {
-      const tempInput = document.createElement('textarea');
-      tempInput.value = text;
-      tempInput.style.position = 'fixed';
-      tempInput.style.left = '-9999px';
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast(`Secret Duo Code "${text}" copied!`);
-      } catch (e) {
-        showToast('Could not copy code automatically.', 'error');
-      }
-      document.body.removeChild(tempInput);
-    }
-
     function triggerFloatingHearts(count = 6) {
       const emojis = ['❤️', '💖', '💕', '💘', '🌹'];
       for (let i = 0; i < count; i++) {
@@ -644,7 +598,6 @@
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
-    // Compress image on canvas so Firestore documents stay well within size limits
     function compressImageFile(file, maxWidth = 820, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -672,109 +625,61 @@
       });
     }
 
+    function deriveDefaultNickname(email) {
+      if (!email) return 'Me';
+      const prefix = email.split('@')[0] || 'Me';
+      return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+    }
+
     // ---------------------------------------------------------
-    // 3. FIREBASE AUTHENTICATION BOOTSTRAP (RULE 3 COMPLIANT)
+    // 3. FIREBASE AUTHENTICATION & EXCLUSIVE 2-PERSON SANCTUARY
     // ---------------------------------------------------------
-    async function initFirebase() {
+    function initFirebase() {
       try {
         if (typeof __firebase_config === 'undefined') {
-          el.authStatusText.textContent = 'Running in offline mode — sign in to enter your local room.';
+          el.authStatusText.textContent = 'Firebase config missing — check deployment setup.';
           return;
         }
         const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
+        firebaseReady = true;
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        onAuthStateChanged(auth, (user) => {
-          if (user) {
-            currentUser = user;
-            state.myUid = user.uid;
-            firebaseReady = true;
-            el.authStatusText.innerHTML = `<span class="text-emerald-400">●</span> Encrypted connection ready`;
+        onAuthStateChanged(auth, async (user) => {
+          if (user && !user.isAnonymous) {
+            await connectUserToSanctuary(user);
+          } else {
+            currentUser = null;
+            state.myUid = '';
+            state.myEmail = '';
+            el.chatScreen.classList.add('hidden');
+            el.authScreen.classList.remove('hidden');
           }
         });
       } catch (err) {
         console.error('Firebase init error:', err);
-        el.authStatusText.textContent = 'Cloud sync unavailable — sign in to enter local room.';
+        el.authStatusText.textContent = 'Unable to connect to authentication service.';
       }
     }
 
-    // ---------------------------------------------------------
-    // 4. SIGN-IN & DUO ROOM PAIRING LOGIC (STRICT 2-PERSON LIMIT)
-    // ---------------------------------------------------------
-    function generateSecretRoomCode() {
-      const romanticWords = ['AMOUR', 'SOUL', 'VELVET', 'MOON', 'HEART', 'DARLING', 'FOREVER', 'CHERRY'];
-      const word = romanticWords[Math.floor(Math.random() * romanticWords.length)];
-      const num = Math.floor(1000 + Math.random() * 9000);
-      el.inputRoomCode.value = `${word}-${num}`;
-    }
-
-    el.btnGenerateCode.addEventListener('click', generateSecretRoomCode);
-
-    // Join or Create a Strictly 2-Person Duo Room in Firestore
-    el.joinRoomForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const nickname = el.inputNickname.value.trim();
-      const rawCode = el.inputRoomCode.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
-      const pin = el.inputRoomPin.value.trim();
-
-      if (!nickname || !rawCode) {
-        showToast('Please enter both your nickname and a Duo Room Code.', 'error');
-        return;
-      }
-
-      if (!firebaseReady || !currentUser || !db) {
-        // Graceful fallback if Firebase config is absent
-        state.roomCode = rawCode;
-        state.myUid = state.myUid || `local-${Date.now()}`;
-        state.myNickname = nickname;
-        state.roomData = {
-          roomCode: rawCode,
-          participantIds: [state.myUid],
-          participants: {
-            [state.myUid]: {
-              uid: state.myUid,
-              nickname: nickname,
-              petNameForPartner: '',
-              mood: '🥰 In Love',
-              online: true,
-              typing: false
-            }
-          }
-        };
-        enterChatInterface();
-        updateLiveHeaderUI();
-        renderMessages();
-        return;
-      }
-
-      const btn = document.getElementById('btn-enter-room');
-      btn.disabled = true;
-      btn.innerHTML = `<span>Unlocking Sanctuary...</span>`;
-
+    async function connectUserToSanctuary(user) {
+      if (!db || !user) return;
       try {
-        // RULE 1: Strict public/data path for shared couple room
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', rawCode);
-        const roomSnap = await getDoc(roomRef);
+        const sanctuaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_sanctuary', 'exclusive_duo');
+        const snap = await getDoc(sanctuaryRef);
+        const defaultNick = deriveDefaultNickname(user.email);
 
-        if (!roomSnap.exists()) {
-          // Create new 2-person Duo Room with current user as Slot 1
-          const newRoom = {
-            roomCode: rawCode,
-            pin: pin || '',
+        if (!snap.exists()) {
+          // Partner 1 initializes the exclusive 2-person sanctuary
+          const initialSanctuary = {
             createdAt: Date.now(),
-            participantIds: [currentUser.uid],
+            participantIds: [user.uid],
             participants: {
-              [currentUser.uid]: {
-                uid: currentUser.uid,
-                nickname: nickname,
+              [user.uid]: {
+                uid: user.uid,
+                email: user.email || '',
+                nickname: defaultNick,
                 petNameForPartner: '',
                 mood: '🥰 In Love',
                 online: true,
@@ -783,36 +688,28 @@
               }
             }
           };
-          await setDoc(roomRef, newRoom);
-          state.roomData = newRoom;
+          await setDoc(sanctuaryRef, initialSanctuary);
+          state.sanctuaryData = initialSanctuary;
         } else {
-          const existing = roomSnap.data();
+          const existing = snap.data();
           const pIds = existing.participantIds || [];
 
-          // Verify PIN if room has one set
-          if (existing.pin && existing.pin !== pin) {
-            showToast('Incorrect Room PIN for this sanctuary.', 'error');
-            btn.disabled = false;
-            btn.innerHTML = `<span>Enter Our Sanctuary</span>`;
+          // Enforce strict 2-person limit
+          if (!pIds.includes(user.uid) && pIds.length >= 2) {
+            await signOut(auth);
+            showToast('This private sanctuary is already locked to two partners.', 'error');
             return;
           }
 
-          // Enforce strict 2-person limit!
-          if (!pIds.includes(currentUser.uid) && pIds.length >= 2) {
-            showToast('This Duo Room already has 2 partners inside. Private sanctuary locked.', 'error');
-            btn.disabled = false;
-            btn.innerHTML = `<span>Enter Our Sanctuary</span>`;
-            return;
-          }
+          const updatedIds = pIds.includes(user.uid) ? pIds : [...pIds, user.uid];
+          const existingProfile = (existing.participants && existing.participants[user.uid]) || {};
 
-          const updatedIds = pIds.includes(currentUser.uid) ? pIds : [...pIds, currentUser.uid];
-          const existingProfile = (existing.participants && existing.participants[currentUser.uid]) || {};
-
-          await updateDoc(roomRef, {
+          await updateDoc(sanctuaryRef, {
             participantIds: updatedIds,
-            [`participants.${currentUser.uid}`]: {
-              uid: currentUser.uid,
-              nickname: nickname,
+            [`participants.${user.uid}`]: {
+              uid: user.uid,
+              email: user.email || existingProfile.email || '',
+              nickname: existingProfile.nickname || defaultNick,
               petNameForPartner: existingProfile.petNameForPartner || '',
               mood: existingProfile.mood || '🥰 In Love',
               online: true,
@@ -822,42 +719,92 @@
           });
         }
 
-        state.roomCode = rawCode;
-        state.myUid = currentUser.uid;
-        state.myNickname = nickname;
+        currentUser = user;
+        state.myUid = user.uid;
+        state.myEmail = user.email || '';
+        state.myNickname = defaultNick;
 
         enterChatInterface();
-        subscribeToLiveRoom(rawCode);
+        subscribeToSanctuary();
       } catch (err) {
-        console.error('Room join error:', err);
-        showToast('Unable to join room. Please check your connection.', 'error');
+        console.error('Sanctuary access error:', err);
+        showToast('Access denied or connection error.', 'error');
+      }
+    }
+
+    el.signinForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = el.inputEmail.value.trim();
+      const password = el.inputPassword.value;
+
+      if (!email || !password) {
+        showToast('Please enter your email and password.', 'error');
+        return;
+      }
+
+      if (!firebaseReady || !auth) {
+        showToast('Authentication service is not ready yet.', 'error');
+        return;
+      }
+
+      el.btnSignin.disabled = true;
+      el.btnSignin.innerHTML = `<span>Signing In...</span>`;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        el.inputPassword.value = '';
+      } catch (err) {
+        console.error('Sign-in error:', err);
+        const code = err?.code || '';
+        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+          showToast('Invalid email or password.', 'error');
+        } else if (code === 'auth/too-many-requests') {
+          showToast('Too many attempts. Please wait a moment and try again.', 'error');
+        } else {
+          showToast('Could not sign in. Please check your credentials.', 'error');
+        }
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<span>Enter Our Sanctuary</span>`;
+        el.btnSignin.disabled = false;
+        el.btnSignin.innerHTML = `
+          <span>Sign In to Our Sanctuary</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        `;
       }
     });
 
     // ---------------------------------------------------------
-    // 5. LIVE FIRESTORE SUBSCRIPTIONS (RULES 1, 2, 3 COMPLIANT)
+    // 4. LIVE FIRESTORE SUBSCRIPTIONS (RULES 1, 2, 3 COMPLIANT)
     // ---------------------------------------------------------
-    function subscribeToLiveRoom(roomCode) {
+    function subscribeToSanctuary() {
       if (!currentUser || !db) return;
 
-      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', roomCode);
-      state.unsubRoom = onSnapshot(
-        roomRef,
+      if (state.unsubSanctuary) state.unsubSanctuary();
+      if (state.unsubMessages) state.unsubMessages();
+
+      const sanctuaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_sanctuary', 'exclusive_duo');
+      state.unsubSanctuary = onSnapshot(
+        sanctuaryRef,
         (snap) => {
           if (!snap.exists()) return;
-          state.roomData = snap.data();
+          state.sanctuaryData = snap.data();
+          const me = state.sanctuaryData.participants?.[state.myUid];
+          if (me) {
+            state.myNickname = me.nickname || state.myNickname;
+            state.partnerPetName = me.petNameForPartner || '';
+            state.myMood = me.mood || '🥰 In Love';
+          }
           updateLiveHeaderUI();
+          renderMessages();
         },
         (err) => {
-          console.error('Room listener error:', err);
+          console.error('Sanctuary listener error:', err);
         }
       );
 
       // RULE 2: Simple collection query without compound orderBy/where; sort in JS memory
-      const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', `asski_msgs_${roomCode}`);
+      const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'asski_duo_messages');
       state.unsubMessages = onSnapshot(
         msgsCol,
         (snapshot) => {
@@ -865,7 +812,6 @@
           snapshot.forEach((docSnap) => {
             list.push({ id: docSnap.id, ...docSnap.data() });
           });
-          // Sort chronologically in memory
           list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
           state.messages = list;
           renderMessages();
@@ -882,34 +828,34 @@
       const unseen = state.messages.filter((m) => m.senderId !== state.myUid && !m.seen);
       for (const msg of unseen) {
         try {
-          const msgRef = doc(db, 'artifacts', appId, 'public', 'data', `asski_msgs_${state.roomCode}`, msg.id);
+          const msgRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_duo_messages', msg.id);
           await updateDoc(msgRef, { seen: true });
-        } catch (_) {
-          // Ignore minor race conditions
-        }
+        } catch (_) {}
       }
     }
 
     // ---------------------------------------------------------
-    // 6. UI TRANSITIONS & HEADER UPDATES
+    // 5. UI TRANSITIONS & HEADER UPDATES
     // ---------------------------------------------------------
     function enterChatInterface() {
       el.authScreen.classList.add('hidden');
       el.chatScreen.classList.remove('hidden');
-      el.headerRoomCode.textContent = state.roomCode;
-      el.bannerRoomCode.textContent = state.roomCode;
-      el.settingsRoomDisplay.textContent = state.roomCode;
+      el.settingsEmailDisplay.textContent = state.myEmail || 'Authorized Partner';
     }
 
     function getPartnerInfo() {
-      const data = state.roomData || {};
+      const data = state.sanctuaryData || {};
       const participants = data.participants || {};
-      const me = participants[state.myUid] || { nickname: state.myNickname, petNameForPartner: state.partnerPetName, mood: state.myMood };
+      const me = participants[state.myUid] || {
+        nickname: state.myNickname,
+        petNameForPartner: state.partnerPetName,
+        mood: state.myMood
+      };
       const partnerUid = (data.participantIds || []).find((id) => id !== state.myUid);
       const partner = partnerUid ? participants[partnerUid] : null;
       const displayName = partner
         ? (me.petNameForPartner || partner.nickname || 'My Love')
-        : (me.petNameForPartner || 'Waiting for Partner...');
+        : (me.petNameForPartner || 'My Love');
 
       return { me, partner, displayName, joined: Boolean(partner) };
     }
@@ -920,13 +866,11 @@
       el.partnerAvatar.textContent = displayName.charAt(0).toUpperCase() || '♥';
 
       if (!joined) {
-        el.waitingBanner.classList.remove('hidden');
         el.partnerOnlineDot.className = 'absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-obsidian-900';
-        el.headerStatusText.textContent = 'Share code to connect';
+        el.headerStatusText.textContent = 'Waiting for your other half';
         el.headerMoodBadge.textContent = state.myMood;
         el.typingIndicator.classList.add('hidden');
       } else {
-        el.waitingBanner.classList.add('hidden');
         el.partnerOnlineDot.className = partner.online
           ? 'absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-obsidian-900'
           : 'absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-zinc-500 border-2 border-obsidian-900';
@@ -942,11 +886,6 @@
       }
     }
 
-    // Copy Room Code Buttons
-    el.btnCopyRoom.addEventListener('click', () => copyTextToClipboard(state.roomCode));
-    document.getElementById('btn-banner-copy').addEventListener('click', () => copyTextToClipboard(state.roomCode));
-    document.getElementById('btn-settings-copy').addEventListener('click', () => copyTextToClipboard(state.roomCode));
-
     // Send Heartbeat Pulse
     el.btnSendHeartbeat.addEventListener('click', async () => {
       triggerFloatingHearts(8);
@@ -957,13 +896,13 @@
     });
 
     // ---------------------------------------------------------
-    // 7. TYPING INDICATOR HANDLER
+    // 6. TYPING INDICATOR HANDLER
     // ---------------------------------------------------------
     async function setTypingStatus(isTyping) {
-      if (!firebaseReady || !currentUser || !db || !state.roomCode) return;
+      if (!firebaseReady || !currentUser || !db) return;
       try {
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', state.roomCode);
-        await updateDoc(roomRef, {
+        const sanctuaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_sanctuary', 'exclusive_duo');
+        await updateDoc(sanctuaryRef, {
           [`participants.${state.myUid}.typing`]: isTyping,
           [`participants.${state.myUid}.lastSeen`]: Date.now()
         });
@@ -971,11 +910,10 @@
     }
 
     el.messageInput.addEventListener('input', () => {
-      // Auto-resize textarea
       el.messageInput.style.height = 'auto';
       el.messageInput.style.height = `${Math.min(el.messageInput.scrollHeight, 112)}px`;
 
-      if (firebaseReady) {
+      if (firebaseReady && currentUser) {
         setTypingStatus(true);
         clearTimeout(state.typingTimeout);
         state.typingTimeout = setTimeout(() => setTypingStatus(false), 2200);
@@ -983,7 +921,7 @@
     });
 
     // ---------------------------------------------------------
-    // 8. PHOTO ATTACHMENT & LIGHTBOX
+    // 7. PHOTO ATTACHMENT & LIGHTBOX
     // ---------------------------------------------------------
     document.getElementById('btn-attach-photo').addEventListener('click', () => {
       el.photoFileInput.click();
@@ -1021,7 +959,7 @@
     });
 
     // ---------------------------------------------------------
-    // 9. VOICE MAIL RECORDING (MEDIARECORDER API + FALLBACK)
+    // 8. VOICE MAIL RECORDING (MEDIARECORDER API)
     // ---------------------------------------------------------
     document.getElementById('btn-record-voice').addEventListener('click', startVoiceRecording);
     document.getElementById('btn-cancel-recording').addEventListener('click', stopAndDiscardRecording);
@@ -1052,7 +990,6 @@
           const mins = String(Math.floor(state.recordingSeconds / 60)).padStart(2, '0');
           const secs = String(state.recordingSeconds % 60).padStart(2, '0');
           el.recordingTimer.textContent = `${mins}:${secs}`;
-          // Cap at 45 seconds to keep audio payload light & snappy
           if (state.recordingSeconds >= 45) {
             finishAndSendRecording();
           }
@@ -1105,7 +1042,7 @@
     }
 
     // ---------------------------------------------------------
-    // 10. QUOTE-REPLY & EMOJI REACTIONS
+    // 9. QUOTE-REPLY & EMOJI REACTIONS
     // ---------------------------------------------------------
     function setReplyTarget(msg) {
       const { me, partner } = getPartnerInfo();
@@ -1171,7 +1108,7 @@
 
     async function toggleReactionOnMessage(msgId, emoji) {
       const msg = state.messages.find((m) => m.id === msgId);
-      if (!msg) return;
+      if (!msg || !firebaseReady || !currentUser || !db) return;
 
       const reactions = JSON.parse(JSON.stringify(msg.reactions || {}));
       const usersForEmoji = reactions[emoji] || [];
@@ -1189,14 +1126,8 @@
         if (emoji === '❤️' || emoji === '😘') triggerFloatingHearts(3);
       }
 
-      if (!firebaseReady || !currentUser || !db) {
-        msg.reactions = reactions;
-        renderMessages();
-        return;
-      }
-
       try {
-        const msgRef = doc(db, 'artifacts', appId, 'public', 'data', `asski_msgs_${state.roomCode}`, msgId);
+        const msgRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_duo_messages', msgId);
         await updateDoc(msgRef, { reactions });
       } catch (err) {
         console.error('Reaction update error:', err);
@@ -1204,9 +1135,10 @@
     }
 
     // ---------------------------------------------------------
-    // 11. SENDING MESSAGES (TEXT, PHOTO, VOICE, HEARTBEAT)
+    // 10. SENDING MESSAGES (TEXT, PHOTO, VOICE, HEARTBEAT)
     // ---------------------------------------------------------
     async function dispatchMessage(payload) {
+      if (!firebaseReady || !currentUser || !db) return;
       const { me } = getPartnerInfo();
       const messageObj = {
         senderId: state.myUid,
@@ -1222,7 +1154,6 @@
         createdAt: Date.now()
       };
 
-      // Reset composer UI
       el.messageInput.value = '';
       el.messageInput.style.height = 'auto';
       state.pendingPhotoBase64 = null;
@@ -1230,15 +1161,8 @@
       cancelReply();
       setTypingStatus(false);
 
-      if (!firebaseReady || !currentUser || !db || !state.roomCode) {
-        messageObj.id = `local-msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        state.messages.push(messageObj);
-        renderMessages();
-        return;
-      }
-
       try {
-        const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', `asski_msgs_${state.roomCode}`);
+        const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'asski_duo_messages');
         await addDoc(msgsCol, messageObj);
       } catch (err) {
         console.error('Send message error:', err);
@@ -1273,12 +1197,11 @@
     });
 
     // ---------------------------------------------------------
-    // 12. RENDERING CHAT MESSAGES & CUSTOM AUDIO PLAYERS
+    // 11. RENDERING CHAT MESSAGES & CUSTOM AUDIO PLAYERS
     // ---------------------------------------------------------
     function renderMessages() {
       if (!state.messages || state.messages.length === 0) {
         el.emptyChatState.classList.remove('hidden');
-        // Clear any existing message nodes except empty state
         Array.from(el.messagesContainer.children).forEach((child) => {
           if (child.id !== 'empty-chat-state') child.remove();
         });
@@ -1287,8 +1210,6 @@
 
       el.emptyChatState.classList.add('hidden');
       const { me, partner } = getPartnerInfo();
-
-      // Preserve emptyChatState node, rebuild message list cleanly
       const fragment = document.createDocumentFragment();
 
       state.messages.forEach((msg) => {
@@ -1301,23 +1222,19 @@
         wrapper.id = `msg-row-${msg.id}`;
         wrapper.className = `flex flex-col ${isMine ? 'items-end' : 'items-start'} group transition-all`;
 
-        // Sender small label
         const metaRow = document.createElement('div');
         metaRow.className = `flex items-center gap-1.5 mb-1 px-1 text-[11px] text-zinc-400`;
         metaRow.innerHTML = `<span>${escapeHtml(senderDisplay)}</span><span>•</span><span>${formatTime(msg.createdAt)}</span>`;
         wrapper.appendChild(metaRow);
 
-        // Bubble + Hover Action Triggers Row
         const bubbleRow = document.createElement('div');
         bubbleRow.className = `flex items-center gap-1.5 max-w-[88%] sm:max-w-[75%] ${isMine ? 'flex-row-reverse' : 'flex-row'}`;
 
-        // Main Bubble Card
         const bubble = document.createElement('div');
         bubble.className = isMine
           ? 'rounded-3xl rounded-tr-md px-4 py-2.5 bg-gradient-to-br from-crimson-600 via-crimson-600 to-rose-700 text-white shadow-lg shadow-crimson-950/50 border border-crimson-400/30 relative transition-all'
           : 'rounded-3xl rounded-tl-md px-4 py-2.5 bg-obsidian-800/95 text-zinc-100 shadow-lg border border-white/10 relative transition-all';
 
-        // 1) Quoted Reply Preview inside bubble
         if (msg.replyTo) {
           const quoteBox = document.createElement('div');
           quoteBox.className = `mb-2 px-3 py-1.5 rounded-xl text-xs cursor-pointer transition border-l-2 ${
@@ -1333,7 +1250,6 @@
           bubble.appendChild(quoteBox);
         }
 
-        // 2) Content by Message Type
         if (msg.type === 'photo' && msg.imageData) {
           const imgEl = document.createElement('img');
           imgEl.src = msg.imageData;
@@ -1363,7 +1279,6 @@
           bubble.appendChild(txt);
         }
 
-        // Seen / Read Heart Status for own messages
         if (isMine) {
           const statusFooter = document.createElement('div');
           statusFooter.className = 'flex items-center justify-end gap-1 mt-1 text-[10px] opacity-80';
@@ -1375,7 +1290,6 @@
 
         bubbleRow.appendChild(bubble);
 
-        // Quick Action Buttons (Reply + Emoji Reaction)
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'flex items-center gap-1 opacity-75 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0';
 
@@ -1401,7 +1315,6 @@
         bubbleRow.appendChild(actionsDiv);
         wrapper.appendChild(bubbleRow);
 
-        // 3) Emoji Reaction Pills underneath bubble
         const reactions = msg.reactions || {};
         const reactionEntries = Object.entries(reactions).filter(([, users]) => Array.isArray(users) && users.length > 0);
         if (reactionEntries.length > 0) {
@@ -1428,7 +1341,6 @@
         fragment.appendChild(wrapper);
       });
 
-      // Replace children while keeping emptyChatState
       Array.from(el.messagesContainer.children).forEach((child) => {
         if (child.id !== 'empty-chat-state') child.remove();
       });
@@ -1436,7 +1348,6 @@
       el.messagesContainer.scrollTop = el.messagesContainer.scrollHeight;
     }
 
-    // Custom Sleek Voice Mail Audio Player
     function createCustomVoicePlayer(msg, isMine) {
       const container = document.createElement('div');
       container.className = 'flex items-center gap-3 min-w-[205px] sm:min-w-[235px] py-1';
@@ -1508,13 +1419,13 @@
       const bubble = row.querySelector('.rounded-3xl');
       if (bubble) {
         bubble.classList.remove('highlight-msg');
-        void bubble.offsetWidth; // trigger reflow
+        void bubble.offsetWidth;
         bubble.classList.add('highlight-msg');
       }
     }
 
     // ---------------------------------------------------------
-    // 13. NICKNAMES, MOOD & ROOM SETTINGS MODAL
+    // 12. NICKNAMES, MOOD & SIGN-OUT SETTINGS MODAL
     // ---------------------------------------------------------
     let selectedMoodInModal = '🥰 In Love';
 
@@ -1558,22 +1469,11 @@
       state.partnerPetName = newPartnerPet;
       state.myMood = selectedMoodInModal;
 
-      if (!firebaseReady || !currentUser || !db || !state.roomCode) {
-        if (state.roomData && state.roomData.participants && state.roomData.participants[state.myUid]) {
-          state.roomData.participants[state.myUid].nickname = newMyNick;
-          state.roomData.participants[state.myUid].petNameForPartner = newPartnerPet;
-          state.roomData.participants[state.myUid].mood = selectedMoodInModal;
-        }
-        updateLiveHeaderUI();
-        renderMessages();
-        el.settingsModal.classList.add('hidden');
-        showToast('Your love profile has been updated!');
-        return;
-      }
+      if (!firebaseReady || !currentUser || !db) return;
 
       try {
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', state.roomCode);
-        await updateDoc(roomRef, {
+        const sanctuaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_sanctuary', 'exclusive_duo');
+        await updateDoc(sanctuaryRef, {
           [`participants.${state.myUid}.nickname`]: newMyNick,
           [`participants.${state.myUid}.petNameForPartner`]: newPartnerPet,
           [`participants.${state.myUid}.mood`]: selectedMoodInModal
@@ -1586,22 +1486,23 @@
       }
     });
 
-    document.getElementById('btn-leave-room').addEventListener('click', async () => {
-      if (firebaseReady && currentUser && db && state.roomCode) {
+    document.getElementById('btn-sign-out').addEventListener('click', async () => {
+      if (firebaseReady && currentUser && db) {
         try {
-          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', state.roomCode);
-          await updateDoc(roomRef, {
+          const sanctuaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_sanctuary', 'exclusive_duo');
+          await updateDoc(sanctuaryRef, {
             [`participants.${state.myUid}.online`]: false,
             [`participants.${state.myUid}.typing`]: false
           });
         } catch (_) {}
       }
-      if (state.unsubRoom) state.unsubRoom();
+      if (state.unsubSanctuary) state.unsubSanctuary();
       if (state.unsubMessages) state.unsubMessages();
 
       el.settingsModal.classList.add('hidden');
-      el.chatScreen.classList.add('hidden');
-      el.authScreen.classList.remove('hidden');
+      if (auth) {
+        await signOut(auth);
+      }
     });
 
     // Boot Firebase on load
