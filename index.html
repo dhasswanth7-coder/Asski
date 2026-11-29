@@ -163,7 +163,7 @@
         <h1 class="font-serif text-4xl font-bold tracking-wide bg-gradient-to-r from-white via-rosegold-200 to-crimson-400 bg-clip-text text-transparent">
           Asski
         </h1>
-        <p class="text-xs uppercase tracking-[0.22em] text-rosegold-300/70 mt-1">US 🫶🏻</p>
+        <p class="text-xs uppercase tracking-[0.22em] text-rosegold-300/70 mt-1">Exclusively Just Us Two</p>
       </div>
 
       <!-- Direct Email & Password Sign-In Form -->
@@ -650,6 +650,20 @@
       return collection(db, 'artifacts', appId, 'public', 'data', 'asski_duo_messages');
     }
 
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key) || '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (_) {}
+    }
+
     function getDisplayedPartnerName() {
       if (state.customPartnerPetName && state.customPartnerPetName.trim()) {
         return state.customPartnerPetName.trim();
@@ -706,12 +720,14 @@
 
         onAuthStateChanged(auth, async (user) => {
           if (user && !user.isAnonymous) {
+            el.authStatusText.textContent = 'Verifying your sanctuary access...';
             await connectUserToSanctuary(user);
           } else {
             cleanupListeners();
             currentUser = null;
             state.myUid = '';
             state.myEmail = '';
+            el.authStatusText.textContent = 'Connected • Ready for your two accounts';
             el.chatScreen.classList.add('hidden');
             el.authScreen.classList.remove('hidden');
           }
@@ -742,7 +758,7 @@
         state.myEmail = user.email || '';
 
         const defaultName = state.myEmail ? state.myEmail.split('@')[0] : 'Me';
-        state.customPartnerPetName = localStorage.getItem(`asski_petname_${user.uid}`) || '';
+        state.customPartnerPetName = safeGetStorage(`asski_petname_${user.uid}`);
 
         const sanctuaryRef = getSanctuaryDocRef();
         const snap = await getDoc(sanctuaryRef);
@@ -792,14 +808,20 @@
         subscribeToMessages();
       } catch (err) {
         console.error('Sanctuary connection error:', err);
-        showToast(err.message || 'Could not enter sanctuary.', 'error');
+        el.authStatusText.textContent = `Database error (${err.code || 'permission-denied'})`;
+        showToast(
+          err.code === 'permission-denied'
+            ? 'Firestore permission denied. Publish the firestore.rules in Firebase Console!'
+            : (err.message || 'Could not enter sanctuary.'),
+          'error'
+        );
       }
     }
 
     el.signinForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!firebaseReady || !auth) {
-        showToast('Please add your Firebase credentials to FIREBASE_CONFIG in the code.', 'error');
+        showToast('Authentication is not ready yet. Check your connection.', 'error');
         return;
       }
 
@@ -809,15 +831,34 @@
 
       el.btnSignin.disabled = true;
       el.btnSignin.classList.add('opacity-70');
+      el.authStatusText.textContent = 'Signing in...';
 
       try {
-        await signInWithEmailAndPassword(auth, email, password);
+        const cred = await signInWithEmailAndPassword(auth, email, password);
         el.inputPassword.value = '';
+        if (cred && cred.user && el.chatScreen.classList.contains('hidden')) {
+          await connectUserToSanctuary(cred.user);
+        }
       } catch (err) {
         console.error('Sign-in error:', err);
-        let msg = 'Invalid email or password.';
-        if (err.code === 'auth/too-many-requests') msg = 'Too many attempts. Try again shortly.';
-        if (err.code === 'auth/network-request-failed') msg = 'Network error. Check your connection.';
+        let msg = `Sign-in failed (${err.code || 'error'}).`;
+        if (
+          err.code === 'auth/invalid-credential' ||
+          err.code === 'auth/user-not-found' ||
+          err.code === 'auth/wrong-password' ||
+          err.code === 'auth/invalid-email'
+        ) {
+          msg = 'Invalid email or password. Check your Firebase Auth users.';
+        } else if (err.code === 'auth/operation-not-allowed') {
+          msg = 'Enable Email/Password sign-in in Firebase Console → Authentication.';
+        } else if (err.code === 'auth/unauthorized-domain') {
+          msg = 'Add this domain to Firebase Console → Authentication → Settings → Authorized domains.';
+        } else if (err.code === 'auth/too-many-requests') {
+          msg = 'Too many attempts. Try again shortly.';
+        } else if (err.code === 'auth/network-request-failed') {
+          msg = 'Network error. Check your internet connection.';
+        }
+        el.authStatusText.textContent = msg;
         showToast(msg, 'error');
       } finally {
         el.btnSignin.disabled = false;
@@ -1413,7 +1454,7 @@
 
       state.customPartnerPetName = newPet;
       if (state.myUid) {
-        localStorage.setItem(`asski_petname_${state.myUid}`, newPet);
+        safeSetStorage(`asski_petname_${state.myUid}`, newPet);
       }
 
       try {
