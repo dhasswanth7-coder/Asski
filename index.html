@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Asski — Just Us Two</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              950: '#09080A',
+              900: '#100E13',
+              850: '#16131A',
+              800: '#1E1924',
+              700: '#2A2232',
+            },
+            crimson: {
+              400: '#FB7185',
+              500: '#F43F5E',
+              600: '#E11D48',
+              700: '#BE123C',
+            },
+            rosegold: {
+              200: '#FECDD3',
+              300: '#FDA4AF',
+              400: '#F5B0BD',
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #09080A;
+      color: #F8F5F7;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Ambient romantic background glow */
+    .ambient-bg {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(225, 29, 72, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(190, 18, 60, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(253, 164, 175, 0.04) 0%, transparent 65%),
+        #09080A;
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: rgba(18, 15, 22, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(253, 164, 175, 0.12);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(28, 22, 34, 0.85), rgba(16, 13, 20, 0.92));
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(251, 113, 133, 0.18);
+      box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.85), 0 0 40px -10px rgba(225, 29, 72, 0.15);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(251, 113, 133, 0.22);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(251, 113, 133, 0.4);
+    }
+
+    /* Message highlight flash when jumping to a replied message */
+    @keyframes highlightPulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); transform: scale(1.01); }
+      50% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); transform: scale(1.01); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); transform: scale(1); }
+    }
+    .highlight-msg {
+      animation: highlightPulse 1.3s ease-out;
+      border-color: rgba(251, 113, 133, 0.7) !important;
+    }
+
+    /* Recording pulse animation */
+    @keyframes recordPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.22); opacity: 0.65; }
+    }
+    .record-dot {
+      animation: recordPulse 1.1s infinite ease-in-out;
+    }
+
+    /* Floating heart animation */
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      20% { opacity: 0.9; }
+      100% { transform: translateY(-90px) scale(1.25); opacity: 0; }
+    }
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      animation: floatUp 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Typing dots */
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-4px); }
+    }
+    .typing-dot:nth-child(1) { animation: bounceDot 1.2s infinite 0s; }
+    .typing-dot:nth-child(2) { animation: bounceDot 1.2s infinite 0.2s; }
+    .typing-dot:nth-child(3) { animation: bounceDot 1.2s infinite 0.4s; }
+  </style>
+</head>
+<body class="ambient-bg select-none sm:select-auto">
+
+  <!-- Toast Notification Banner (No alert() ever) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- =========================================================
+       VIEW 1: AUTH & DUO ROOM PAIRING SCREEN
+  ========================================================= -->
+  <div id="auth-screen" class="h-full w-full flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-card w-full max-w-md rounded-3xl p-7 sm:p-9 relative overflow-hidden my-auto">
+      <!-- Subtle top rose shimmer -->
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-crimson-500 to-transparent opacity-80"></div>
+
+      <!-- Brand Logo -->
+      <div class="text-center mb-7">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-crimson-600/30 to-crimson-900/20 border border-crimson-400/30 mb-3 shadow-lg shadow-crimson-600/20">
+          <svg class="w-7 h-7 text-crimson-400" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+          </svg>
+        </div>
+        <h1 class="font-serif text-4xl font-bold tracking-wide bg-gradient-to-r from-white via-rosegold-200 to-crimson-400 bg-clip-text text-transparent">
+          Asski
+        </h1>
+        <p class="text-xs uppercase tracking-[0.22em] text-rosegold-300/70 mt-1">A Private Sanctuary for Two</p>
+      </div>
+
+      <!-- Mode Switch Tabs: Live Duo Room vs Instant 2-User Preview -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-obsidian-950/90 border border-white/5 mb-6">
+        <button id="tab-live" type="button" class="py-2.5 px-3 rounded-xl text-xs font-semibold transition-all bg-gradient-to-r from-crimson-600 to-crimson-500 text-white shadow-md shadow-crimson-600/25">
+          Private Duo Room
+        </button>
+        <button id="tab-demo" type="button" class="py-2.5 px-3 rounded-xl text-xs font-semibold transition-all text-zinc-400 hover:text-white">
+          2-User Demo Mode
+        </button>
+      </div>
+
+      <!-- Live Firebase Duo Room Form -->
+      <form id="join-room-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-rosegold-200/80 mb-1.5 ml-1">Your Romantic Nickname</label>
+          <input id="input-nickname" type="text" maxlength="24" required placeholder="e.g., My Moon, Love, Bae..."
+            class="w-full px-4 py-3 rounded-2xl bg-obsidian-950/80 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-crimson-500 transition" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5 ml-1">
+            <label class="text-xs font-medium text-rosegold-200/80">Secret Duo Room Code</label>
+            <button id="btn-generate-code" type="button" class="text-[11px] font-medium text-crimson-400 hover:text-crimson-300 transition">
+              + Generate Secret Code
+            </button>
+          </div>
+          <input id="input-room-code" type="text" maxlength="20" required placeholder="e.g., FOREVER-2026"
+            class="w-full px-4 py-3 rounded-2xl bg-obsidian-950/80 border border-white/10 text-sm uppercase tracking-wider font-mono text-rosegold-200 placeholder-zinc-500 focus:outline-none focus:border-crimson-500 transition" />
+          <p class="text-[11px] text-zinc-400 mt-1.5 ml-1 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-crimson-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Strictly locked to 2 people max. Share this code only with your partner.
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-rosegold-200/80 mb-1.5 ml-1">Optional Room Passcode (PIN)</label>
+          <input id="input-room-pin" type="password" maxlength="12" placeholder="Leave blank or set a shared PIN"
+            class="w-full px-4 py-3 rounded-2xl bg-obsidian-950/80 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-crimson-500 transition" />
+        </div>
+
+        <button id="btn-enter-room" type="submit"
+          class="w-full py-3.5 mt-2 rounded-2xl bg-gradient-to-r from-crimson-600 via-crimson-500 to-rose-500 hover:from-crimson-500 hover:to-rose-400 text-white font-semibold text-sm shadow-lg shadow-crimson-600/30 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
+          <span>Enter Our Sanctuary</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </button>
+
+        <div id="auth-status-text" class="text-center text-[11px] text-zinc-500 pt-1">
+          Connecting securely to encrypted sanctuary...
+        </div>
+      </form>
+
+      <!-- Instant 2-User Preview Panel -->
+      <div id="demo-panel" class="hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-crimson-950/25 border border-crimson-500/20 text-xs text-rosegold-200/90 leading-relaxed">
+          Experience <strong class="text-white">Asski</strong> immediately! In Preview Mode, you can toggle seamlessly between <span class="text-crimson-400 font-semibold">You</span> and <span class="text-rosegold-300 font-semibold">Your Partner</span> right inside the header to test replies, reactions, photos, and voice mails.
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Your Nickname</label>
+            <input id="demo-me-name" type="text" value="Aarav" maxlength="20"
+              class="w-full px-3 py-2.5 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs text-white focus:outline-none focus:border-crimson-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Partner's Nickname</label>
+            <input id="demo-partner-name" type="text" value="My Jaan" maxlength="20"
+              class="w-full px-3 py-2.5 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs text-white focus:outline-none focus:border-crimson-500" />
+          </div>
+        </div>
+        <button id="btn-start-demo" type="button"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-crimson-600 via-crimson-500 to-rose-500 hover:from-crimson-500 hover:to-rose-400 text-white font-semibold text-sm shadow-lg shadow-crimson-600/30 transition transform active:scale-[0.98]">
+          Launch 2-Person Preview
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: MAIN 2-PERSON ROMANTIC CHAT INTERFACE
+  ========================================================= -->
+  <div id="chat-screen" class="hidden h-full w-full flex flex-col max-w-3xl mx-auto sm:py-3 sm:px-3">
+    <div class="glass-panel flex-1 flex flex-col sm:rounded-3xl overflow-hidden shadow-2xl border-white/10 relative">
+
+      <!-- TOP HEADER -->
+      <header class="px-4 py-3 bg-obsidian-900/90 border-b border-white/10 flex items-center justify-between gap-2 z-20 shrink-0">
+        <!-- Partner Info & Status -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="relative shrink-0">
+            <div id="partner-avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-crimson-500 to-rose-700 flex items-center justify-center text-white font-serif text-xl font-bold shadow-md shadow-crimson-600/30 border border-rosegold-300/30">
+              ♥
+            </div>
+            <span id="partner-online-dot" class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-obsidian-900"></span>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h2 id="header-partner-name" class="font-semibold text-base text-white truncate">Waiting for Partner...</h2>
+              <button id="btn-edit-nicknames" title="Customize Nicknames & Mood" class="p-1 rounded-lg text-rosegold-300/70 hover:text-crimson-400 hover:bg-white/5 transition shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span id="header-status-text" class="text-rosegold-300/80 truncate">Just the two of us</span>
+              <span id="header-mood-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-crimson-500/15 text-rosegold-200 border border-crimson-500/25 shrink-0">
+                🥰 In Love
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Header Controls -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Demo Perspective Switcher (Only visible in Demo Mode) -->
+          <button id="btn-switch-perspective" type="button" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-crimson-500/20 hover:bg-crimson-500/30 border border-crimson-400/30 text-[11px] font-semibold text-rosegold-200 transition">
+            <svg class="w-3.5 h-3.5 text-crimson-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+            <span id="perspective-label">Acting as: Aarav</span>
+          </button>
+
+          <!-- Share Room Code Pill -->
+          <button id="btn-copy-room" type="button" title="Copy Secret Duo Code" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-rosegold-200 transition">
+            <span id="header-room-code">ROOM</span>
+            <svg class="w-3 h-3 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+          </button>
+
+          <!-- Quick Heart Pulse Button -->
+          <button id="btn-send-heartbeat" type="button" title="Send a Heartbeat" class="p-2.5 rounded-xl bg-crimson-600/20 hover:bg-crimson-600/35 text-crimson-400 border border-crimson-500/25 transition active:scale-90">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+            </svg>
+          </button>
+
+          <!-- Settings / Leave Room -->
+          <button id="btn-open-settings" type="button" title="Room & Profile Settings" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- PARTNER INVITE BANNER (Shown when slot 2 is empty in Live mode) -->
+      <div id="waiting-partner-banner" class="hidden px-4 py-2.5 bg-gradient-to-r from-crimson-950/70 via-obsidian-850 to-crimson-950/70 border-b border-crimson-500/20 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-rosegold-200 truncate">
+          <span class="w-2 h-2 rounded-full bg-crimson-400 animate-ping shrink-0"></span>
+          <span class="truncate">Invite your partner with code <strong id="banner-room-code" class="font-mono text-white underline">CODE</strong></span>
+        </div>
+        <button id="btn-banner-copy" type="button" class="px-2.5 py-1 rounded-lg bg-crimson-600 hover:bg-crimson-500 text-white font-medium text-[11px] shrink-0 transition">
+          Copy Code
+        </button>
+      </div>
+
+      <!-- MESSAGES SCROLL AREA -->
+      <main id="messages-container" class="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-4 scroll-smooth">
+        <!-- Empty / Welcome State -->
+        <div id="empty-chat-state" class="h-full flex flex-col items-center justify-center text-center px-6 py-10 opacity-85">
+          <div class="w-16 h-16 rounded-full bg-crimson-500/10 border border-crimson-400/20 flex items-center justify-center mb-4">
+            <span class="text-2xl">🕯️</span>
+          </div>
+          <h3 class="font-serif text-2xl text-rosegold-200 font-semibold">Your Private Space</h3>
+          <p class="text-xs text-zinc-400 max-w-xs mt-1.5 leading-relaxed">
+            Every whisper, photo, and voice note stays exclusively between the two of you. Say something sweet to begin.
+          </p>
+        </div>
+      </main>
+
+      <!-- TYPING INDICATOR -->
+      <div id="typing-indicator" class="hidden px-5 py-1.5 text-xs text-rosegold-300/90 flex items-center gap-2 bg-obsidian-950/40">
+        <span id="typing-name" class="font-medium">Partner</span>
+        <span>is writing a love note</span>
+        <span class="inline-flex gap-1 items-center ml-0.5">
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-crimson-400"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-crimson-400"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-crimson-400"></span>
+        </span>
+      </div>
+
+      <!-- REPLY QUOTE BAR (Shown when replying to a specific message) -->
+      <div id="reply-preview-bar" class="hidden px-4 py-2.5 bg-obsidian-850/95 border-t border-crimson-500/30 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0 border-l-2 border-crimson-500 pl-3">
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold text-crimson-400 flex items-center gap-1">
+              <span>Replying to</span>
+              <span id="reply-target-sender">Partner</span>
+            </div>
+            <p id="reply-target-snippet" class="text-xs text-zinc-300 truncate max-w-xs sm:max-w-md">Message snippet...</p>
+          </div>
+        </div>
+        <button id="btn-cancel-reply" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- PHOTO ATTACHMENT PREVIEW BAR -->
+      <div id="photo-preview-bar" class="hidden px-4 py-3 bg-obsidian-850/95 border-t border-crimson-500/30 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img id="photo-preview-thumb" src="" alt="Preview" class="w-14 h-14 rounded-xl object-cover border border-crimson-400/40" />
+          <div>
+            <p class="text-xs font-semibold text-rosegold-200">Photo ready to send</p>
+            <p class="text-[11px] text-zinc-400">Add a romantic caption below or send now</p>
+          </div>
+        </div>
+        <button id="btn-cancel-photo" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- VOICE RECORDING OVERLAY BAR -->
+      <div id="recording-bar" class="hidden px-4 py-3 bg-gradient-to-r from-crimson-950/90 to-obsidian-900 border-t border-crimson-500/40 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 rounded-full bg-crimson-500 record-dot"></span>
+          <span id="recording-timer" class="font-mono text-sm font-semibold text-white">00:00</span>
+          <span class="text-xs text-rosegold-200/80 hidden sm:inline">Recording voice mail...</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-recording" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-zinc-300 font-medium transition">
+            Cancel
+          </button>
+          <button id="btn-send-recording" type="button" class="px-4 py-1.5 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-xs text-white font-semibold shadow-md shadow-crimson-600/30 transition flex items-center gap-1.5">
+            <span>Send Voice Note</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- COMPOSER INPUT BAR -->
+      <footer id="composer-bar" class="px-3 sm:px-4 py-3 bg-obsidian-900/95 border-t border-white/10 flex items-end gap-2 shrink-0">
+        <!-- Hidden File Input for Photos -->
+        <input id="photo-file-input" type="file" accept="image/*" class="hidden" />
+
+        <!-- Photo Upload Button -->
+        <button id="btn-attach-photo" type="button" title="Send a Photo" class="p-3 rounded-2xl bg-white/5 hover:bg-crimson-500/20 text-rosegold-300 hover:text-crimson-400 border border-white/5 transition shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </button>
+
+        <!-- Text Input -->
+        <div class="flex-1 bg-obsidian-950/90 border border-white/10 focus-within:border-crimson-500/60 rounded-2xl px-3.5 py-2 flex items-center transition">
+          <textarea id="message-input" rows="1" placeholder="Write something sweet..."
+            class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none resize-none max-h-28 leading-relaxed"></textarea>
+        </div>
+
+        <!-- Voice Mail Record Button -->
+        <button id="btn-record-voice" type="button" title="Record a Voice Mail" class="p-3 rounded-2xl bg-white/5 hover:bg-crimson-500/20 text-rosegold-300 hover:text-crimson-400 border border-white/5 transition shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+        </button>
+
+        <!-- Send Message Button -->
+        <button id="btn-send-message" type="button" title="Send Message" class="p-3 rounded-2xl bg-gradient-to-r from-crimson-600 to-rose-500 hover:from-crimson-500 hover:to-rose-400 text-white shadow-lg shadow-crimson-600/30 transition transform active:scale-95 shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" />
+          </svg>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: NICKNAMES, MOOD & ROOM SETTINGS
+  ========================================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="font-serif text-2xl font-bold text-rosegold-200">Our Love Settings</h3>
+        <button id="btn-close-settings" type="button" class="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-rosegold-200/80 mb-1.5">Your Nickname (How partner sees you)</label>
+          <input id="settings-my-nickname" type="text" maxlength="24"
+            class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-crimson-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-rosegold-200/80 mb-1.5">Pet Name for Your Partner (Custom display name)</label>
+          <input id="settings-partner-petname" type="text" maxlength="24" placeholder="e.g., Soulmate, Baby, Angel..."
+            class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-crimson-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-rosegold-200/80 mb-1.5">Your Current Romantic Mood</label>
+          <div id="mood-selector" class="grid grid-cols-3 gap-2">
+            <button type="button" data-mood="🥰 In Love" class="mood-btn py-2 px-2 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs text-zinc-200 hover:border-crimson-400 transition">🥰 In Love</button>
+            <button type="button" data-mood="🥺 Missing You" class="mood-btn py-2 px-2 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs text-zinc-200 hover:border-crimson-400 transition">🥺 Missing You</button>
+            <button type="button" data-mood="😘 Kisses" class="mood-btn py-2 px-2 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs text-zinc-200 hover:border-crimson-400 transition">😘 Kisses</button>
+            <button type="button" data-mood="🔥 Craving You" class="mood-btn py-2 px-2 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs text-zinc-200 hover:border-crimson-400 transition">🔥 Craving You</button>
+            <button type="button" data-mood="🌙 Late Night" class="mood-btn py-2 px-2 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs text-zinc-200 hover:border-crimson-400 transition">🌙 Late Night</button>
+            <button type="button" data-mood="✨ Blissful" class="mood-btn py-2 px-2 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs text-zinc-200 hover:border-crimson-400 transition">✨ Blissful</button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-obsidian-950/70 border border-white/5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-zinc-400">Secret Duo Room Code</p>
+            <p id="settings-room-display" class="font-mono text-sm font-semibold text-rosegold-200">ROOM-CODE</p>
+          </div>
+          <button id="btn-settings-copy" type="button" class="px-3 py-1.5 rounded-xl bg-crimson-500/20 text-crimson-300 text-xs font-medium hover:bg-crimson-500/30 transition">
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-2">
+        <button id="btn-leave-room" type="button" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-300 text-xs font-medium transition">
+          Exit Room
+        </button>
+        <button id="btn-save-settings" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-crimson-600 to-rose-500 text-white text-xs font-semibold shadow-lg shadow-crimson-600/25 transition">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: FULL-SCREEN PHOTO LIGHTBOX
+  ========================================================= -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-4">
+    <button id="btn-close-lightbox" type="button" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+    <img id="lightbox-img" src="" alt="Full View" class="max-h-[82vh] max-w-[94vw] rounded-2xl object-contain shadow-2xl border border-white/10" />
+    <p id="lightbox-caption" class="text-sm text-rosegold-200 mt-3 text-center max-w-lg"></p>
+  </div>
+
+  <!-- =========================================================
+       EMOJI REACTION PICKER POPOVER
+  ========================================================= -->
+  <div id="reaction-picker" class="hidden fixed z-40 glass-card rounded-full px-2.5 py-1.5 flex items-center gap-1 shadow-2xl border border-crimson-400/30">
+    <button type="button" data-emoji="❤️" class="reaction-choice text-lg hover:scale-125 transition p-1">❤️</button>
+    <button type="button" data-emoji="😘" class="reaction-choice text-lg hover:scale-125 transition p-1">😘</button>
+    <button type="button" data-emoji="🔥" class="reaction-choice text-lg hover:scale-125 transition p-1">🔥</button>
+    <button type="button" data-emoji="🥺" class="reaction-choice text-lg hover:scale-125 transition p-1">🥺</button>
+    <button type="button" data-emoji="😍" class="reaction-choice text-lg hover:scale-125 transition p-1">😍</button>
+    <button type="button" data-emoji="😂" class="reaction-choice text-lg hover:scale-125 transition p-1">😂</button>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC (FIREBASE + REAL-TIME 2-PERSON ENGINE)
+  ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      addDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ---------------------------------------------------------
+    // 1. STATE & ENVIRONMENT INITIALIZATION
+    // ---------------------------------------------------------
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'asski-duo-app';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let firebaseReady = false;
+
+    const state = {
+      mode: 'live', // 'live' or 'demo'
+      roomCode: '',
+      myUid: '',
+      myNickname: 'Me',
+      partnerPetName: '', // Custom nickname I assign to my partner
+      myMood: '🥰 In Love',
+      roomData: null,
+      messages: [],
+      replyingTo: null, // { id, senderName, type, preview }
+      pendingPhotoBase64: null,
+      activeReactionMsgId: null,
+      // Demo mode specific state
+      demoActiveActor: 'me', // 'me' or 'partner'
+      demoMe: { uid: 'demo-user-1', nickname: 'Aarav', mood: '🥰 In Love' },
+      demoPartner: { uid: 'demo-user-2', nickname: 'My Jaan', mood: '😘 Kisses' },
+      // Unsubscribers
+      unsubRoom: null,
+      unsubMessages: null,
+      typingTimeout: null,
+      // Audio recording
+      mediaRecorder: null,
+      audioChunks: [],
+      recordingInterval: null,
+      recordingSeconds: 0,
+      currentlyPlayingAudio: null
+    };
+
+    // DOM References
+    const el = {
+      authScreen: document.getElementById('auth-screen'),
+      chatScreen: document.getElementById('chat-screen'),
+      tabLive: document.getElementById('tab-live'),
+      tabDemo: document.getElementById('tab-demo'),
+      joinRoomForm: document.getElementById('join-room-form'),
+      demoPanel: document.getElementById('demo-panel'),
+      inputNickname: document.getElementById('input-nickname'),
+      inputRoomCode: document.getElementById('input-room-code'),
+      inputRoomPin: document.getElementById('input-room-pin'),
+      btnGenerateCode: document.getElementById('btn-generate-code'),
+      authStatusText: document.getElementById('auth-status-text'),
+      btnStartDemo: document.getElementById('btn-start-demo'),
+      demoMeName: document.getElementById('demo-me-name'),
+      demoPartnerName: document.getElementById('demo-partner-name'),
+      // Chat Header
+      partnerAvatar: document.getElementById('partner-avatar'),
+      partnerOnlineDot: document.getElementById('partner-online-dot'),
+      headerPartnerName: document.getElementById('header-partner-name'),
+      headerStatusText: document.getElementById('header-status-text'),
+      headerMoodBadge: document.getElementById('header-mood-badge'),
+      btnSwitchPerspective: document.getElementById('btn-switch-perspective'),
+      perspectiveLabel: document.getElementById('perspective-label'),
+      btnCopyRoom: document.getElementById('btn-copy-room'),
+      headerRoomCode: document.getElementById('header-room-code'),
+      btnSendHeartbeat: document.getElementById('btn-send-heartbeat'),
+      waitingBanner: document.getElementById('waiting-partner-banner'),
+      bannerRoomCode: document.getElementById('banner-room-code'),
+      // Messages & Composer
+      messagesContainer: document.getElementById('messages-container'),
+      emptyChatState: document.getElementById('empty-chat-state'),
+      typingIndicator: document.getElementById('typing-indicator'),
+      typingName: document.getElementById('typing-name'),
+      replyPreviewBar: document.getElementById('reply-preview-bar'),
+      replyTargetSender: document.getElementById('reply-target-sender'),
+      replyTargetSnippet: document.getElementById('reply-target-snippet'),
+      photoPreviewBar: document.getElementById('photo-preview-bar'),
+      photoPreviewThumb: document.getElementById('photo-preview-thumb'),
+      recordingBar: document.getElementById('recording-bar'),
+      recordingTimer: document.getElementById('recording-timer'),
+      composerBar: document.getElementById('composer-bar'),
+      messageInput: document.getElementById('message-input'),
+      photoFileInput: document.getElementById('photo-file-input'),
+      // Settings Modal
+      settingsModal: document.getElementById('settings-modal'),
+      settingsMyNickname: document.getElementById('settings-my-nickname'),
+      settingsPartnerPetname: document.getElementById('settings-partner-petname'),
+      settingsRoomDisplay: document.getElementById('settings-room-display'),
+      // Lightbox & Reactions
+      lightboxModal: document.getElementById('lightbox-modal'),
+      lightboxImg: document.getElementById('lightbox-img'),
+      lightboxCaption: document.getElementById('lightbox-caption'),
+      reactionPicker: document.getElementById('reaction-picker'),
+      toastContainer: document.getElementById('toast-container')
+    };
+
+    // ---------------------------------------------------------
+    // 2. UTILITY FUNCTIONS (TOASTS, CLIPBOARD, AUDIO SYNTH)
+    // ---------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      const borderClass = type === 'error' ? 'border-red-500/50 bg-red-950/90 text-red-100' : 'border-crimson-400/40 bg-obsidian-900/95 text-rosegold-200';
+      toast.className = `px-4 py-3 rounded-2xl border ${borderClass} backdrop-blur-md shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-0 opacity-100`;
+      toast.innerHTML = `<span class="text-crimson-400">♥</span><span>${escapeHtml(message)}</span>`;
+      el.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyTextToClipboard(text) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Secret Duo Code "${text}" copied!`);
+      } catch (e) {
+        showToast('Could not copy code automatically.', 'error');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function triggerFloatingHearts(count = 6) {
+      const emojis = ['❤️', '💖', '💕', '💘', '🌹'];
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const heart = document.createElement('div');
+          heart.className = 'floating-heart text-2xl';
+          heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          heart.style.left = `${20 + Math.random() * 60}vw`;
+          heart.style.bottom = `${12 + Math.random() * 15}vh`;
+          document.body.appendChild(heart);
+          setTimeout(() => heart.remove(), 1550);
+        }, i * 110);
+      }
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Compress image on canvas so Firestore documents stay well within size limits
+    function compressImageFile(file, maxWidth = 820, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 3. FIREBASE AUTHENTICATION BOOTSTRAP (RULE 3 COMPLIANT)
+    // ---------------------------------------------------------
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          el.authStatusText.textContent = 'Running in standalone mode — use 2-User Demo Mode or local session.';
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            currentUser = user;
+            state.myUid = user.uid;
+            firebaseReady = true;
+            el.authStatusText.innerHTML = `<span class="text-emerald-400">●</span> Encrypted connection ready`;
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        el.authStatusText.textContent = 'Cloud sync unavailable — switch to 2-User Demo Mode to explore.';
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 4. AUTH & DUO ROOM PAIRING LOGIC (STRICT 2-PERSON LIMIT)
+    // ---------------------------------------------------------
+    function generateSecretRoomCode() {
+      const romanticWords = ['AMOUR', 'SOUL', 'VELVET', 'MOON', 'HEART', 'DARLING', 'FOREVER', 'CHERRY'];
+      const word = romanticWords[Math.floor(Math.random() * romanticWords.length)];
+      const num = Math.floor(1000 + Math.random() * 9000);
+      el.inputRoomCode.value = `${word}-${num}`;
+    }
+
+    el.btnGenerateCode.addEventListener('click', generateSecretRoomCode);
+
+    // Tab switching
+    el.tabLive.addEventListener('click', () => {
+      el.tabLive.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition-all bg-gradient-to-r from-crimson-600 to-crimson-500 text-white shadow-md shadow-crimson-600/25';
+      el.tabDemo.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition-all text-zinc-400 hover:text-white';
+      el.joinRoomForm.classList.remove('hidden');
+      el.demoPanel.classList.add('hidden');
+    });
+
+    el.tabDemo.addEventListener('click', () => {
+      el.tabDemo.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition-all bg-gradient-to-r from-crimson-600 to-crimson-500 text-white shadow-md shadow-crimson-600/25';
+      el.tabLive.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition-all text-zinc-400 hover:text-white';
+      el.demoPanel.classList.remove('hidden');
+      el.joinRoomForm.classList.add('hidden');
+    });
+
+    // Join or Create a Strictly 2-Person Duo Room in Firestore
+    el.joinRoomForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nickname = el.inputNickname.value.trim();
+      const rawCode = el.inputRoomCode.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      const pin = el.inputRoomPin.value.trim();
+
+      if (!nickname || !rawCode) {
+        showToast('Please enter both your nickname and a Duo Room Code.', 'error');
+        return;
+      }
+
+      if (!firebaseReady || !currentUser || !db) {
+        showToast('Cloud connection not ready yet. Try 2-User Demo Mode!', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-enter-room');
+      btn.disabled = true;
+      btn.innerHTML = `<span>Unlocking Sanctuary...</span>`;
+
+      try {
+        // RULE 1: Strict public/data path for shared couple room
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', rawCode);
+        const roomSnap = await getDoc(roomRef);
+
+        if (!roomSnap.exists()) {
+          // Create new 2-person Duo Room with current user as Slot 1
+          const newRoom = {
+            roomCode: rawCode,
+            pin: pin || '',
+            createdAt: Date.now(),
+            participantIds: [currentUser.uid],
+            participants: {
+              [currentUser.uid]: {
+                uid: currentUser.uid,
+                nickname: nickname,
+                petNameForPartner: '',
+                mood: '🥰 In Love',
+                online: true,
+                typing: false,
+                lastSeen: Date.now()
+              }
+            }
+          };
+          await setDoc(roomRef, newRoom);
+          state.roomData = newRoom;
+        } else {
+          const existing = roomSnap.data();
+          const pIds = existing.participantIds || [];
+
+          // Verify PIN if room has one set
+          if (existing.pin && existing.pin !== pin) {
+            showToast('Incorrect Room PIN for this sanctuary.', 'error');
+            btn.disabled = false;
+            btn.innerHTML = `<span>Enter Our Sanctuary</span>`;
+            return;
+          }
+
+          // Enforce strict 2-person limit!
+          if (!pIds.includes(currentUser.uid) && pIds.length >= 2) {
+            showToast('This Duo Room already has 2 partners inside. Private sanctuary locked.', 'error');
+            btn.disabled = false;
+            btn.innerHTML = `<span>Enter Our Sanctuary</span>`;
+            return;
+          }
+
+          const updatedIds = pIds.includes(currentUser.uid) ? pIds : [...pIds, currentUser.uid];
+          const existingProfile = (existing.participants && existing.participants[currentUser.uid]) || {};
+
+          await updateDoc(roomRef, {
+            participantIds: updatedIds,
+            [`participants.${currentUser.uid}`]: {
+              uid: currentUser.uid,
+              nickname: nickname,
+              petNameForPartner: existingProfile.petNameForPartner || '',
+              mood: existingProfile.mood || '🥰 In Love',
+              online: true,
+              typing: false,
+              lastSeen: Date.now()
+            }
+          });
+        }
+
+        state.mode = 'live';
+        state.roomCode = rawCode;
+        state.myUid = currentUser.uid;
+        state.myNickname = nickname;
+
+        enterChatInterface();
+        subscribeToLiveRoom(rawCode);
+      } catch (err) {
+        console.error('Room join error:', err);
+        showToast('Unable to join room. Please check your connection.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Enter Our Sanctuary</span>`;
+      }
+    });
+
+    // Launch Instant 2-User Preview Mode
+    el.btnStartDemo.addEventListener('click', () => {
+      const meName = el.demoMeName.value.trim() || 'Aarav';
+      const partnerName = el.demoPartnerName.value.trim() || 'My Jaan';
+
+      state.mode = 'demo';
+      state.roomCode = 'ASSKI-DEMO';
+      state.demoMe = { uid: 'demo-user-1', nickname: meName, petNameForPartner: partnerName, mood: '🥰 In Love' };
+      state.demoPartner = { uid: 'demo-user-2', nickname: partnerName, petNameForPartner: meName, mood: '😘 Kisses' };
+      state.demoActiveActor = 'me';
+      state.myUid = state.demoMe.uid;
+      state.myNickname = meName;
+
+      // Seed a couple of romantic starter messages so the user can test quote-replies & reactions right away
+      const now = Date.now();
+      state.messages = [
+        {
+          id: 'msg-welcome-1',
+          senderId: state.demoPartner.uid,
+          senderName: partnerName,
+          type: 'text',
+          text: 'Finally we have our own private corner just for the two of us 🖤✨',
+          createdAt: now - 180000,
+          seen: true,
+          reactions: { '❤️': ['demo-user-1'] }
+        },
+        {
+          id: 'msg-welcome-2',
+          senderId: state.demoMe.uid,
+          senderName: meName,
+          type: 'text',
+          text: 'No noise, no crowd—just you and me. Try replying to this or sending a voice note!',
+          replyTo: {
+            id: 'msg-welcome-1',
+            senderName: partnerName,
+            type: 'text',
+            preview: 'Finally we have our own private corner just for the two of us 🖤✨'
+          },
+          createdAt: now - 90000,
+          seen: true,
+          reactions: { '😘': ['demo-user-2'] }
+        }
+      ];
+
+      enterChatInterface();
+      renderDemoHeader();
+      renderMessages();
+      showToast('2-User Preview active! Tap the header pill to switch between partners.');
+    });
+
+    // ---------------------------------------------------------
+    // 5. LIVE FIRESTORE SUBSCRIPTIONS (RULES 1, 2, 3 COMPLIANT)
+    // ---------------------------------------------------------
+    function subscribeToLiveRoom(roomCode) {
+      if (!currentUser || !db) return;
+
+      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', roomCode);
+      state.unsubRoom = onSnapshot(
+        roomRef,
+        (snap) => {
+          if (!snap.exists()) return;
+          state.roomData = snap.data();
+          updateLiveHeaderUI();
+        },
+        (err) => {
+          console.error('Room listener error:', err);
+        }
+      );
+
+      // RULE 2: Simple collection query without compound orderBy/where; sort in JS memory
+      const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', `asski_msgs_${roomCode}`);
+      state.unsubMessages = onSnapshot(
+        msgsCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          // Sort chronologically in memory
+          list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          state.messages = list;
+          renderMessages();
+          markPartnerMessagesAsSeen();
+        },
+        (err) => {
+          console.error('Messages listener error:', err);
+        }
+      );
+    }
+
+    async function markPartnerMessagesAsSeen() {
+      if (state.mode !== 'live' || !currentUser || !db) return;
+      const unseen = state.messages.filter((m) => m.senderId !== state.myUid && !m.seen);
+      for (const msg of unseen) {
+        try {
+          const msgRef = doc(db, 'artifacts', appId, 'public', 'data', `asski_msgs_${state.roomCode}`, msg.id);
+          await updateDoc(msgRef, { seen: true });
+        } catch (_) {
+          // Ignore minor race conditions
+        }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 6. UI TRANSITIONS & HEADER UPDATES
+    // ---------------------------------------------------------
+    function enterChatInterface() {
+      el.authScreen.classList.add('hidden');
+      el.chatScreen.classList.remove('hidden');
+      el.headerRoomCode.textContent = state.roomCode;
+      el.bannerRoomCode.textContent = state.roomCode;
+      el.settingsRoomDisplay.textContent = state.roomCode;
+
+      if (state.mode === 'demo') {
+        el.btnSwitchPerspective.classList.remove('hidden');
+        el.btnSwitchPerspective.classList.add('flex');
+        el.waitingBanner.classList.add('hidden');
+      } else {
+        el.btnSwitchPerspective.classList.add('hidden');
+        el.btnSwitchPerspective.classList.remove('flex');
+      }
+    }
+
+    function getPartnerInfo() {
+      if (state.mode === 'demo') {
+        const me = state.demoActiveActor === 'me' ? state.demoMe : state.demoPartner;
+        const partner = state.demoActiveActor === 'me' ? state.demoPartner : state.demoMe;
+        const displayName = me.petNameForPartner || partner.nickname;
+        return { me, partner, displayName, joined: true };
+      }
+
+      const data = state.roomData || {};
+      const participants = data.participants || {};
+      const me = participants[state.myUid] || { nickname: state.myNickname, mood: state.myMood };
+      const partnerUid = (data.participantIds || []).find((id) => id !== state.myUid);
+      const partner = partnerUid ? participants[partnerUid] : null;
+      const displayName = partner
+        ? (me.petNameForPartner || partner.nickname || 'My Love')
+        : 'Waiting for Partner...';
+
+      return { me, partner, displayName, joined: Boolean(partner) };
+    }
+
+    function updateLiveHeaderUI() {
+      const { partner, displayName, joined } = getPartnerInfo();
+      el.headerPartnerName.textContent = displayName;
+      el.partnerAvatar.textContent = displayName.charAt(0).toUpperCase() || '♥';
+
+      if (!joined) {
+        el.waitingBanner.classList.remove('hidden');
+        el.partnerOnlineDot.className = 'absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-obsidian-900';
+        el.headerStatusText.textContent = 'Share code to connect';
+        el.headerMoodBadge.textContent = state.myMood;
+        el.typingIndicator.classList.add('hidden');
+      } else {
+        el.waitingBanner.classList.add('hidden');
+        el.partnerOnlineDot.className = partner.online
+          ? 'absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-obsidian-900'
+          : 'absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-zinc-500 border-2 border-obsidian-900';
+        el.headerStatusText.textContent = partner.online ? 'With you right now' : 'Away for a moment';
+        el.headerMoodBadge.textContent = partner.mood || '🥰 In Love';
+
+        if (partner.typing) {
+          el.typingName.textContent = displayName;
+          el.typingIndicator.classList.remove('hidden');
+        } else {
+          el.typingIndicator.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderDemoHeader() {
+      const { me, partner, displayName } = getPartnerInfo();
+      el.headerPartnerName.textContent = displayName;
+      el.partnerAvatar.textContent = displayName.charAt(0).toUpperCase() || '♥';
+      el.headerStatusText.textContent = 'Online • Just us two';
+      el.headerMoodBadge.textContent = partner.mood || '😘 Kisses';
+      el.perspectiveLabel.textContent = `You: ${me.nickname}`;
+    }
+
+    // Switch active partner in 2-User Demo Mode
+    el.btnSwitchPerspective.addEventListener('click', () => {
+      if (state.mode !== 'demo') return;
+      state.demoActiveActor = state.demoActiveActor === 'me' ? 'partner' : 'me';
+      const activeObj = state.demoActiveActor === 'me' ? state.demoMe : state.demoPartner;
+      state.myUid = activeObj.uid;
+      state.myNickname = activeObj.nickname;
+
+      // Mark messages from the other person as seen
+      state.messages.forEach((m) => {
+        if (m.senderId !== state.myUid) m.seen = true;
+      });
+
+      cancelReply();
+      renderDemoHeader();
+      renderMessages();
+      showToast(`Switched view — now chatting as ${activeObj.nickname}`);
+    });
+
+    // Copy Room Code Buttons
+    el.btnCopyRoom.addEventListener('click', () => copyTextToClipboard(state.roomCode));
+    document.getElementById('btn-banner-copy').addEventListener('click', () => copyTextToClipboard(state.roomCode));
+    document.getElementById('btn-settings-copy').addEventListener('click', () => copyTextToClipboard(state.roomCode));
+
+    // Send Heartbeat Pulse
+    el.btnSendHeartbeat.addEventListener('click', async () => {
+      triggerFloatingHearts(8);
+      await dispatchMessage({
+        type: 'heartbeat',
+        text: 'Sent you a warm heartbeat 💓'
+      });
+    });
+
+    // ---------------------------------------------------------
+    // 7. TYPING INDICATOR HANDLER
+    // ---------------------------------------------------------
+    async function setTypingStatus(isTyping) {
+      if (state.mode !== 'live' || !currentUser || !db || !state.roomCode) return;
+      try {
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', state.roomCode);
+        await updateDoc(roomRef, {
+          [`participants.${state.myUid}.typing`]: isTyping,
+          [`participants.${state.myUid}.lastSeen`]: Date.now()
+        });
+      } catch (_) {}
+    }
+
+    el.messageInput.addEventListener('input', () => {
+      // Auto-resize textarea
+      el.messageInput.style.height = 'auto';
+      el.messageInput.style.height = `${Math.min(el.messageInput.scrollHeight, 112)}px`;
+
+      if (state.mode === 'live') {
+        setTypingStatus(true);
+        clearTimeout(state.typingTimeout);
+        state.typingTimeout = setTimeout(() => setTypingStatus(false), 2200);
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 8. PHOTO ATTACHMENT & LIGHTBOX
+    // ---------------------------------------------------------
+    document.getElementById('btn-attach-photo').addEventListener('click', () => {
+      el.photoFileInput.click();
+    });
+
+    el.photoFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressedDataUrl = await compressImageFile(file);
+        state.pendingPhotoBase64 = compressedDataUrl;
+        el.photoPreviewThumb.src = compressedDataUrl;
+        el.photoPreviewBar.classList.remove('hidden');
+        el.messageInput.focus();
+      } catch (err) {
+        showToast('Could not load image. Please try another photo.', 'error');
+      }
+      el.photoFileInput.value = '';
+    });
+
+    document.getElementById('btn-cancel-photo').addEventListener('click', () => {
+      state.pendingPhotoBase64 = null;
+      el.photoPreviewBar.classList.add('hidden');
+    });
+
+    function openLightbox(src, caption = '') {
+      el.lightboxImg.src = src;
+      el.lightboxCaption.textContent = caption;
+      el.lightboxModal.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-close-lightbox').addEventListener('click', () => {
+      el.lightboxModal.classList.add('hidden');
+      el.lightboxImg.src = '';
+    });
+
+    // ---------------------------------------------------------
+    // 9. VOICE MAIL RECORDING (MEDIARECORDER API + FALLBACK)
+    // ---------------------------------------------------------
+    document.getElementById('btn-record-voice').addEventListener('click', startVoiceRecording);
+    document.getElementById('btn-cancel-recording').addEventListener('click', stopAndDiscardRecording);
+    document.getElementById('btn-send-recording').addEventListener('click', finishAndSendRecording);
+
+    async function startVoiceRecording() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Microphone access is not supported in this browser.', 'error');
+          return;
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.audioChunks = [];
+        state.mediaRecorder = new MediaRecorder(stream);
+
+        state.mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) state.audioChunks.push(event.data);
+        };
+
+        state.mediaRecorder.start();
+        state.recordingSeconds = 0;
+        el.recordingTimer.textContent = '00:00';
+        el.recordingBar.classList.remove('hidden');
+        el.composerBar.classList.add('hidden');
+
+        state.recordingInterval = setInterval(() => {
+          state.recordingSeconds++;
+          const mins = String(Math.floor(state.recordingSeconds / 60)).padStart(2, '0');
+          const secs = String(state.recordingSeconds % 60).padStart(2, '0');
+          el.recordingTimer.textContent = `${mins}:${secs}`;
+          // Cap at 45 seconds to keep audio payload light & snappy
+          if (state.recordingSeconds >= 45) {
+            finishAndSendRecording();
+          }
+        }, 1000);
+      } catch (err) {
+        console.error('Microphone error:', err);
+        showToast('Please allow microphone permission to send voice mails.', 'error');
+      }
+    }
+
+    function stopAndDiscardRecording() {
+      clearInterval(state.recordingInterval);
+      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        state.mediaRecorder.stream.getTracks().forEach((t) => t.stop());
+        state.mediaRecorder.stop();
+      }
+      state.audioChunks = [];
+      el.recordingBar.classList.add('hidden');
+      el.composerBar.classList.remove('hidden');
+    }
+
+    function finishAndSendRecording() {
+      clearInterval(state.recordingInterval);
+      const durationStr = el.recordingTimer.textContent || '00:03';
+      if (!state.mediaRecorder || state.mediaRecorder.state === 'inactive') {
+        el.recordingBar.classList.add('hidden');
+        el.composerBar.classList.remove('hidden');
+        return;
+      }
+
+      state.mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(state.audioChunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const base64Audio = reader.result;
+          await dispatchMessage({
+            type: 'voice',
+            audioData: base64Audio,
+            duration: durationStr,
+            text: `Voice Mail (${durationStr})`
+          });
+        };
+        reader.readAsDataURL(audioBlob);
+        state.mediaRecorder.stream.getTracks().forEach((t) => t.stop());
+      };
+
+      state.mediaRecorder.stop();
+      el.recordingBar.classList.add('hidden');
+      el.composerBar.classList.remove('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // 10. QUOTE-REPLY & EMOJI REACTIONS
+    // ---------------------------------------------------------
+    function setReplyTarget(msg) {
+      const { me, partner } = getPartnerInfo();
+      const senderLabel = msg.senderId === state.myUid
+        ? me.nickname
+        : (me.petNameForPartner || partner?.nickname || msg.senderName || 'Partner');
+
+      let snippet = msg.text || '';
+      if (msg.type === 'photo') snippet = msg.text ? `📷 ${msg.text}` : '📷 Photo';
+      if (msg.type === 'voice') snippet = `🎙️ Voice Mail (${msg.duration || '0:05'})`;
+
+      state.replyingTo = {
+        id: msg.id,
+        senderName: senderLabel,
+        type: msg.type,
+        preview: snippet
+      };
+
+      el.replyTargetSender.textContent = senderLabel;
+      el.replyTargetSnippet.textContent = snippet;
+      el.replyPreviewBar.classList.remove('hidden');
+      el.messageInput.focus();
+    }
+
+    function cancelReply() {
+      state.replyingTo = null;
+      el.replyPreviewBar.classList.add('hidden');
+    }
+
+    document.getElementById('btn-cancel-reply').addEventListener('click', cancelReply);
+
+    function openReactionPicker(msgId, anchorBtn) {
+      state.activeReactionMsgId = msgId;
+      const rect = anchorBtn.getBoundingClientRect();
+      el.reactionPicker.classList.remove('hidden');
+
+      const pickerWidth = 235;
+      let left = rect.left + rect.width / 2 - pickerWidth / 2;
+      left = Math.max(12, Math.min(window.innerWidth - pickerWidth - 12, left));
+      let top = rect.top - 52;
+      if (top < 12) top = rect.bottom + 8;
+
+      el.reactionPicker.style.left = `${left}px`;
+      el.reactionPicker.style.top = `${top}px`;
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!el.reactionPicker.contains(e.target) && !e.target.closest('.btn-open-react')) {
+        el.reactionPicker.classList.add('hidden');
+      }
+    });
+
+    document.querySelectorAll('.reaction-choice').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const emoji = btn.dataset.emoji;
+        const msgId = state.activeReactionMsgId;
+        el.reactionPicker.classList.add('hidden');
+        if (msgId && emoji) {
+          await toggleReactionOnMessage(msgId, emoji);
+        }
+      });
+    });
+
+    async function toggleReactionOnMessage(msgId, emoji) {
+      const msg = state.messages.find((m) => m.id === msgId);
+      if (!msg) return;
+
+      const reactions = JSON.parse(JSON.stringify(msg.reactions || {}));
+      const usersForEmoji = reactions[emoji] || [];
+      const idx = usersForEmoji.indexOf(state.myUid);
+
+      if (idx > -1) {
+        usersForEmoji.splice(idx, 1);
+        if (usersForEmoji.length === 0) {
+          delete reactions[emoji];
+        } else {
+          reactions[emoji] = usersForEmoji;
+        }
+      } else {
+        reactions[emoji] = [...usersForEmoji, state.myUid];
+        if (emoji === '❤️' || emoji === '😘') triggerFloatingHearts(3);
+      }
+
+      if (state.mode === 'demo') {
+        msg.reactions = reactions;
+        renderMessages();
+        return;
+      }
+
+      if (currentUser && db) {
+        try {
+          const msgRef = doc(db, 'artifacts', appId, 'public', 'data', `asski_msgs_${state.roomCode}`, msgId);
+          await updateDoc(msgRef, { reactions });
+        } catch (err) {
+          console.error('Reaction update error:', err);
+        }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 11. SENDING MESSAGES (TEXT, PHOTO, VOICE, HEARTBEAT)
+    // ---------------------------------------------------------
+    async function dispatchMessage(payload) {
+      const { me } = getPartnerInfo();
+      const messageObj = {
+        senderId: state.myUid,
+        senderName: me.nickname || state.myNickname,
+        type: payload.type || 'text',
+        text: payload.text || '',
+        imageData: payload.imageData || null,
+        audioData: payload.audioData || null,
+        duration: payload.duration || null,
+        replyTo: state.replyingTo ? { ...state.replyingTo } : null,
+        reactions: {},
+        seen: false,
+        createdAt: Date.now()
+      };
+
+      // Reset composer UI
+      el.messageInput.value = '';
+      el.messageInput.style.height = 'auto';
+      state.pendingPhotoBase64 = null;
+      el.photoPreviewBar.classList.add('hidden');
+      cancelReply();
+      setTypingStatus(false);
+
+      if (state.mode === 'demo') {
+        messageObj.id = `demo-msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        state.messages.push(messageObj);
+        renderMessages();
+        return;
+      }
+
+      if (currentUser && db && state.roomCode) {
+        try {
+          const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', `asski_msgs_${state.roomCode}`);
+          await addDoc(msgsCol, messageObj);
+        } catch (err) {
+          console.error('Send message error:', err);
+          showToast('Message could not be delivered. Please try again.', 'error');
+        }
+      }
+    }
+
+    async function handleSendComposer() {
+      const text = el.messageInput.value.trim();
+      if (state.pendingPhotoBase64) {
+        await dispatchMessage({
+          type: 'photo',
+          imageData: state.pendingPhotoBase64,
+          text: text
+        });
+        return;
+      }
+      if (!text) return;
+      await dispatchMessage({
+        type: 'text',
+        text: text
+      });
+    }
+
+    document.getElementById('btn-send-message').addEventListener('click', handleSendComposer);
+
+    el.messageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendComposer();
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 12. RENDERING CHAT MESSAGES & CUSTOM AUDIO PLAYERS
+    // ---------------------------------------------------------
+    function renderMessages() {
+      if (!state.messages || state.messages.length === 0) {
+        el.emptyChatState.classList.remove('hidden');
+        // Clear any existing message nodes except empty state
+        Array.from(el.messagesContainer.children).forEach((child) => {
+          if (child.id !== 'empty-chat-state') child.remove();
+        });
+        return;
+      }
+
+      el.emptyChatState.classList.add('hidden');
+      const { me, partner } = getPartnerInfo();
+
+      // Preserve emptyChatState node, rebuild message list cleanly
+      const fragment = document.createDocumentFragment();
+
+      state.messages.forEach((msg) => {
+        const isMine = msg.senderId === state.myUid;
+        const senderDisplay = isMine
+          ? me.nickname
+          : (me.petNameForPartner || partner?.nickname || msg.senderName || 'Partner');
+
+        const wrapper = document.createElement('div');
+        wrapper.id = `msg-row-${msg.id}`;
+        wrapper.className = `flex flex-col ${isMine ? 'items-end' : 'items-start'} group transition-all`;
+
+        // Sender small label
+        const metaRow = document.createElement('div');
+        metaRow.className = `flex items-center gap-1.5 mb-1 px-1 text-[11px] text-zinc-400`;
+        metaRow.innerHTML = `<span>${escapeHtml(senderDisplay)}</span><span>•</span><span>${formatTime(msg.createdAt)}</span>`;
+        wrapper.appendChild(metaRow);
+
+        // Bubble + Hover Action Triggers Row
+        const bubbleRow = document.createElement('div');
+        bubbleRow.className = `flex items-center gap-1.5 max-w-[88%] sm:max-w-[75%] ${isMine ? 'flex-row-reverse' : 'flex-row'}`;
+
+        // Main Bubble Card
+        const bubble = document.createElement('div');
+        bubble.className = isMine
+          ? 'rounded-3xl rounded-tr-md px-4 py-2.5 bg-gradient-to-br from-crimson-600 via-crimson-600 to-rose-700 text-white shadow-lg shadow-crimson-950/50 border border-crimson-400/30 relative transition-all'
+          : 'rounded-3xl rounded-tl-md px-4 py-2.5 bg-obsidian-800/95 text-zinc-100 shadow-lg border border-white/10 relative transition-all';
+
+        // 1) Quoted Reply Preview inside bubble
+        if (msg.replyTo) {
+          const quoteBox = document.createElement('div');
+          quoteBox.className = `mb-2 px-3 py-1.5 rounded-xl text-xs cursor-pointer transition border-l-2 ${
+            isMine
+              ? 'bg-black/25 border-rosegold-200 text-rosegold-100 hover:bg-black/35'
+              : 'bg-obsidian-950/70 border-crimson-500 text-zinc-300 hover:bg-obsidian-950'
+          }`;
+          quoteBox.innerHTML = `
+            <div class="font-semibold text-[10px] opacity-90">${escapeHtml(msg.replyTo.senderName)}</div>
+            <div class="truncate opacity-85">${escapeHtml(msg.replyTo.preview)}</div>
+          `;
+          quoteBox.addEventListener('click', () => scrollToAndHighlightMessage(msg.replyTo.id));
+          bubble.appendChild(quoteBox);
+        }
+
+        // 2) Content by Message Type
+        if (msg.type === 'photo' && msg.imageData) {
+          const imgEl = document.createElement('img');
+          imgEl.src = msg.imageData;
+          imgEl.alt = 'Shared memory';
+          imgEl.className = 'rounded-2xl max-h-64 w-auto object-cover cursor-pointer border border-white/15 mb-1.5 hover:opacity-95 transition';
+          imgEl.addEventListener('click', () => openLightbox(msg.imageData, msg.text || `Shared by ${senderDisplay}`));
+          bubble.appendChild(imgEl);
+
+          if (msg.text) {
+            const cap = document.createElement('p');
+            cap.className = 'text-sm leading-relaxed whitespace-pre-wrap break-words mt-1';
+            cap.textContent = msg.text;
+            bubble.appendChild(cap);
+          }
+        } else if (msg.type === 'voice' && msg.audioData) {
+          const voicePlayer = createCustomVoicePlayer(msg, isMine);
+          bubble.appendChild(voicePlayer);
+        } else if (msg.type === 'heartbeat') {
+          const hb = document.createElement('div');
+          hb.className = 'flex items-center gap-2 py-0.5 text-sm font-medium';
+          hb.innerHTML = `<span class="text-xl animate-pulse">💓</span><span>${escapeHtml(msg.text)}</span>`;
+          bubble.appendChild(hb);
+        } else {
+          const txt = document.createElement('p');
+          txt.className = 'text-sm leading-relaxed whitespace-pre-wrap break-words';
+          txt.textContent = msg.text;
+          bubble.appendChild(txt);
+        }
+
+        // Seen / Read Heart Status for own messages
+        if (isMine) {
+          const statusFooter = document.createElement('div');
+          statusFooter.className = 'flex items-center justify-end gap-1 mt-1 text-[10px] opacity-80';
+          statusFooter.innerHTML = msg.seen
+            ? `<span class="text-rosegold-200 font-medium">Seen ♥</span>`
+            : `<span class="text-white/70">Sent ✓</span>`;
+          bubble.appendChild(statusFooter);
+        }
+
+        bubbleRow.appendChild(bubble);
+
+        // Quick Action Buttons (Reply + Emoji Reaction)
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'flex items-center gap-1 opacity-75 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0';
+
+        const replyBtn = document.createElement('button');
+        replyBtn.type = 'button';
+        replyBtn.title = 'Reply to this message';
+        replyBtn.className = 'p-1.5 rounded-full bg-white/5 hover:bg-white/15 text-zinc-300 transition';
+        replyBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>`;
+        replyBtn.addEventListener('click', () => setReplyTarget(msg));
+
+        const reactBtn = document.createElement('button');
+        reactBtn.type = 'button';
+        reactBtn.title = 'React with love';
+        reactBtn.className = 'btn-open-react p-1.5 rounded-full bg-white/5 hover:bg-white/15 text-zinc-300 transition text-xs';
+        reactBtn.textContent = '😊';
+        reactBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openReactionPicker(msg.id, reactBtn);
+        });
+
+        actionsDiv.appendChild(replyBtn);
+        actionsDiv.appendChild(reactBtn);
+        bubbleRow.appendChild(actionsDiv);
+        wrapper.appendChild(bubbleRow);
+
+        // 3) Emoji Reaction Pills underneath bubble
+        const reactions = msg.reactions || {};
+        const reactionEntries = Object.entries(reactions).filter(([, users]) => Array.isArray(users) && users.length > 0);
+        if (reactionEntries.length > 0) {
+          const pillsRow = document.createElement('div');
+          pillsRow.className = `flex flex-wrap gap-1 mt-1 px-1 ${isMine ? 'justify-end' : 'justify-start'}`;
+
+          reactionEntries.forEach(([emoji, users]) => {
+            const iReacted = users.includes(state.myUid);
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs border transition transform active:scale-90 ${
+              iReacted
+                ? 'bg-crimson-500/25 border-crimson-400/50 text-white'
+                : 'bg-obsidian-850/90 border-white/10 text-zinc-300 hover:border-white/25'
+            }`;
+            pill.innerHTML = `<span>${emoji}</span>${users.length > 1 ? `<span class="text-[10px] font-semibold">${users.length}</span>` : ''}`;
+            pill.addEventListener('click', () => toggleReactionOnMessage(msg.id, emoji));
+            pillsRow.appendChild(pill);
+          });
+
+          wrapper.appendChild(pillsRow);
+        }
+
+        fragment.appendChild(wrapper);
+      });
+
+      // Replace children while keeping emptyChatState
+      Array.from(el.messagesContainer.children).forEach((child) => {
+        if (child.id !== 'empty-chat-state') child.remove();
+      });
+      el.messagesContainer.appendChild(fragment);
+      el.messagesContainer.scrollTop = el.messagesContainer.scrollHeight;
+    }
+
+    // Custom Sleek Voice Mail Audio Player
+    function createCustomVoicePlayer(msg, isMine) {
+      const container = document.createElement('div');
+      container.className = 'flex items-center gap-3 min-w-[205px] sm:min-w-[235px] py-1';
+
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = `w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition ${
+        isMine ? 'bg-white text-crimson-600 hover:bg-rosegold-200' : 'bg-crimson-500 text-white hover:bg-crimson-400'
+      }`;
+      playBtn.innerHTML = `<svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+
+      const barWrapper = document.createElement('div');
+      barWrapper.className = 'flex-1 flex flex-col gap-1';
+
+      const track = document.createElement('div');
+      track.className = `w-full h-1.5 rounded-full overflow-hidden ${isMine ? 'bg-black/30' : 'bg-white/15'}`;
+
+      const progress = document.createElement('div');
+      progress.className = `h-full w-0 transition-all duration-100 ${isMine ? 'bg-rosegold-200' : 'bg-crimson-400'}`;
+      track.appendChild(progress);
+
+      const labelRow = document.createElement('div');
+      labelRow.className = 'flex items-center justify-between text-[10px] opacity-85 font-mono';
+      labelRow.innerHTML = `<span>🎙️ Voice Note</span><span>${escapeHtml(msg.duration || '00:05')}</span>`;
+
+      barWrapper.appendChild(track);
+      barWrapper.appendChild(labelRow);
+
+      const audio = new Audio(msg.audioData);
+
+      playBtn.addEventListener('click', () => {
+        if (state.currentlyPlayingAudio && state.currentlyPlayingAudio !== audio) {
+          state.currentlyPlayingAudio.pause();
+        }
+        if (audio.paused) {
+          state.currentlyPlayingAudio = audio;
+          audio.play();
+          playBtn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+        } else {
+          audio.pause();
+          playBtn.innerHTML = `<svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+        }
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        if (audio.duration) {
+          const pct = (audio.currentTime / audio.duration) * 100;
+          progress.style.width = `${pct}%`;
+        }
+      });
+
+      audio.addEventListener('ended', () => {
+        progress.style.width = '0%';
+        playBtn.innerHTML = `<svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+      });
+
+      container.appendChild(playBtn);
+      container.appendChild(barWrapper);
+      return container;
+    }
+
+    function scrollToAndHighlightMessage(targetId) {
+      const row = document.getElementById(`msg-row-${targetId}`);
+      if (!row) {
+        showToast('Original message is further up in history.');
+        return;
+      }
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const bubble = row.querySelector('.rounded-3xl');
+      if (bubble) {
+        bubble.classList.remove('highlight-msg');
+        void bubble.offsetWidth; // trigger reflow
+        bubble.classList.add('highlight-msg');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 13. NICKNAMES, MOOD & ROOM SETTINGS MODAL
+    // ---------------------------------------------------------
+    let selectedMoodInModal = '🥰 In Love';
+
+    function openSettingsModal() {
+      const { me } = getPartnerInfo();
+      el.settingsMyNickname.value = me.nickname || state.myNickname;
+      el.settingsPartnerPetname.value = me.petNameForPartner || '';
+      selectedMoodInModal = me.mood || '🥰 In Love';
+      highlightSelectedMoodBtn();
+      el.settingsModal.classList.remove('hidden');
+    }
+
+    function highlightSelectedMoodBtn() {
+      document.querySelectorAll('.mood-btn').forEach((btn) => {
+        if (btn.dataset.mood === selectedMoodInModal) {
+          btn.className = 'mood-btn py-2 px-2 rounded-xl bg-crimson-600/30 border border-crimson-400 text-xs text-white font-semibold transition';
+        } else {
+          btn.className = 'mood-btn py-2 px-2 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs text-zinc-200 hover:border-crimson-400 transition';
+        }
+      });
+    }
+
+    document.querySelectorAll('.mood-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedMoodInModal = btn.dataset.mood;
+        highlightSelectedMoodBtn();
+      });
+    });
+
+    document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+    document.getElementById('btn-edit-nicknames').addEventListener('click', openSettingsModal);
+    document.getElementById('btn-close-settings').addEventListener('click', () => {
+      el.settingsModal.classList.add('hidden');
+    });
+
+    document.getElementById('btn-save-settings').addEventListener('click', async () => {
+      const newMyNick = el.settingsMyNickname.value.trim() || 'Me';
+      const newPartnerPet = el.settingsPartnerPetname.value.trim();
+
+      state.myNickname = newMyNick;
+      state.partnerPetName = newPartnerPet;
+      state.myMood = selectedMoodInModal;
+
+      if (state.mode === 'demo') {
+        const activeObj = state.demoActiveActor === 'me' ? state.demoMe : state.demoPartner;
+        activeObj.nickname = newMyNick;
+        activeObj.petNameForPartner = newPartnerPet;
+        activeObj.mood = selectedMoodInModal;
+        renderDemoHeader();
+        renderMessages();
+        el.settingsModal.classList.add('hidden');
+        showToast('Nicknames & romantic mood updated!');
+        return;
+      }
+
+      if (currentUser && db && state.roomCode) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', state.roomCode);
+          await updateDoc(roomRef, {
+            [`participants.${state.myUid}.nickname`]: newMyNick,
+            [`participants.${state.myUid}.petNameForPartner`]: newPartnerPet,
+            [`participants.${state.myUid}.mood`]: selectedMoodInModal
+          });
+          el.settingsModal.classList.add('hidden');
+          showToast('Your love profile has been updated!');
+        } catch (err) {
+          console.error('Update profile error:', err);
+          showToast('Could not save profile changes.', 'error');
+        }
+      }
+    });
+
+    document.getElementById('btn-leave-room').addEventListener('click', async () => {
+      if (state.mode === 'live' && currentUser && db && state.roomCode) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'asski_rooms', state.roomCode);
+          await updateDoc(roomRef, {
+            [`participants.${state.myUid}.online`]: false,
+            [`participants.${state.myUid}.typing`]: false
+          });
+        } catch (_) {}
+      }
+      if (state.unsubRoom) state.unsubRoom();
+      if (state.unsubMessages) state.unsubMessages();
+
+      el.settingsModal.classList.add('hidden');
+      el.chatScreen.classList.add('hidden');
+      el.authScreen.classList.remove('hidden');
+    });
+
+    // Boot Firebase on load
+    initFirebase();
+  </script>
+</body>
+</html>
